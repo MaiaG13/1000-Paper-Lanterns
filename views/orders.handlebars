@@ -1,0 +1,4 @@
+<h1>{{title}}</h1>
+{{#each orders}}
+  <p><a href="/orders/{{_id}}">{{orderNumber}}</a> · {{status}} · {{money priceBreakdown.total}} · {{unread}} unread</p>
+{{else}}<p>No orders yet.</p>{{/each}}

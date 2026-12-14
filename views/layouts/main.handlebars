@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · 1000 Paper Lanterns</title>
+  <link rel="stylesheet" href="/public/css/main.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">1000 Paper Lanterns</a>
+    <nav aria-label="Main">
+      <a href="/products">Catalog</a>
+      {{#if user}}
+        <a href="/orders">Orders</a>
+        {{#if owner}}
+          <a href="/owner/products">Products</a>
+          <a href="/owner/options">Options</a>
+          <a href="/owner/settings">Settings</a>
+        {{else}}<a href="/profile">Profile</a>{{/if}}
+        <form action="/logout" method="post"><button>Sign out</button></form>
+      {{else}}<a href="/login">Sign in</a>{{/if}}
+    </nav>
+  </header>
+  <main>{{{body}}}</main>
+  <footer>CS 546 · Development preview · Sample data only</footer>
+</body>
+</html>

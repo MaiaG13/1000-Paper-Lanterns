@@ -1,0 +1,22 @@
+{
+  "name": "1000-paper-lanterns",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "seed": "node seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "express-handlebars": "^9.0.6",
+    "express-session": "^1.19.0",
+    "mongodb": "^7.10.0",
+    "sanitize-html": "^2.18.2"
+  }
+}

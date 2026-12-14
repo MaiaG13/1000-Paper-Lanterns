@@ -1,0 +1,3 @@
+<h2>Messages</h2>
+{{#each order.messages}}<p><strong>{{senderRole}}</strong> {{text}}</p>{{else}}<p>No messages yet.</p>{{/each}}
+{{#if closed}}<p>Thread closed.</p>{{else}}<p>Sending messages is under development.</p>{{/if}}

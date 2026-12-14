@@ -1,0 +1,10 @@
+<div class="grid">
+  <img src="{{product.images.[0]}}" alt="{{title}} illustration">
+  <div>
+    <h1>{{title}}</h1>
+    <p>{{product.description}}</p>
+    <p>{{money product.basePrice}} · {{product.leadTimeDays}} days to make</p>
+    <a class="button" href="/builder/{{product._id}}">Customize this lantern</a>
+  </div>
+</div>
+{{> reviews product}}

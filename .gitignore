@@ -1,0 +1,8 @@
+node_modules/
+.env*
+!.env.example
+*.log
+.DS_Store
+public/uploads/
+cs546_final_project_context_v3.md
+1000PaperLanterns Database Proposal.md

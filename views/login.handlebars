@@ -1,0 +1,8 @@
+<h1>{{title}}</h1>
+{{#if error}}<p role="alert">{{error}}</p>{{/if}}
+<form method="post" action="/login">
+  <label>Email <input type="email" name="email" autocomplete="username" required></label>
+  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+  <button>Sign in</button>
+</form>
+<p><a href="/signup">Create account</a></p>
