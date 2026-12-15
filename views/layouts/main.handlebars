@@ -3,26 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{csrfToken}}">
   <title>{{title}} · 1000 Paper Lanterns</title>
   <link rel="stylesheet" href="/public/css/main.css">
+  <link rel="icon" href="/public/images/lantern.svg" type="image/svg+xml">
 </head>
 <body>
-  <header>
-    <a class="brand" href="/">1000 Paper Lanterns</a>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="/"><img src="/public/images/lantern.svg" alt="">1000 Paper Lanterns</a>
     <nav aria-label="Main">
       <a href="/products">Catalog</a>
       {{#if user}}
-        <a href="/orders">Orders</a>
+        <a href="/orders">{{#if owner}}Shop orders{{else}}My orders{{/if}}</a>
         {{#if owner}}
           <a href="/owner/products">Products</a>
           <a href="/owner/options">Options</a>
           <a href="/owner/settings">Settings</a>
-        {{else}}<a href="/profile">Profile</a>{{/if}}
-        <form action="/logout" method="post"><button>Sign out</button></form>
-      {{else}}<a href="/login">Sign in</a>{{/if}}
+        {{/if}}
+        <a href="/profile">Profile</a>
+        <form action="/logout" method="post">
+          {{> csrf}}
+          <button class="secondary">Sign out</button>
+        </form>
+      {{else}}
+        <a href="/login">Sign in</a>
+        <a class="button" href="/signup">Create account</a>
+      {{/if}}
     </nav>
   </header>
-  <main>{{{body}}}</main>
-  <footer>CS 546 · Development preview · Sample data only</footer>
+  <main id="content">{{{body}}}</main>
+  <footer>1000 Paper Lanterns <span>CS 546 · Demo store · Sample data only</span></footer>
 </body>
 </html>

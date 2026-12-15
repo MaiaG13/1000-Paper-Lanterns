@@ -1,3 +1,7 @@
-<h1>{{title}}</h1>
-<p>{{message}}</p>
-<a href="/products">Back to catalog</a>
+<div class="panel notice">
+  <img src="/public/images/lantern.svg" alt="">
+  {{#if status}}<p class="kicker">Error {{status}}</p>{{/if}}
+  <h1>{{title}}</h1>
+  <p>{{message}}</p>
+  {{#unless user}}<a href="/login">Sign in</a> · {{/unless}}<a href="/products">Back to catalog</a>
+</div>

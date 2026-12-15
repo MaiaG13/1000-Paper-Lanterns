@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import accounts, { requireLogin, requireOwner } from './accounts.js';
+import accounts from './accounts.js';
+import { requireLogin, requireOwner } from '../middleware.js';
 import catalog from './catalog.js';
 import builder from './builder.js';
 import orders from './orders.js';
@@ -12,7 +13,7 @@ router.use('/products', catalog);
 router.use('/builder', builder);
 router.use('/orders', requireLogin, orders);
 router.use('/owner', requireLogin, requireOwner, owner);
-for (const path of ['/signup', '/profile', '/checkout']) {
-  router.get(path, (req, res) => res.render('notice', { title: 'Under development', message: path.slice(1) }));
-}
+router.get('/checkout', requireLogin, (req, res) => res.render('notice', {
+  title: 'Checkout', message: 'Checkout is under development.'
+}));
 export default router;

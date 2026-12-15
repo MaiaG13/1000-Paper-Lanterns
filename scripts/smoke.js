@@ -19,8 +19,12 @@ try {
   await page('/products/' + product._id, /Sam S\./);
   await page('/builder/' + product._id, /Spiral Weave/);
   for (const role of ['customer', 'owner']) {
+    const form = await fetch(base + '/login');
+    const guest = form.headers.get('set-cookie').split(';')[0];
+    const token = (await form.text()).match(/name="_csrf" value="([a-f0-9]+)"/)[1];
     const response = await fetch(base + '/login', { method: 'POST', redirect: 'manual',
-      body: new URLSearchParams({ email: role + '@example.com', password: 'LanternDemo42!' }) });
+      headers: { cookie: guest },
+      body: new URLSearchParams({ _csrf: token, email: role + '@example.com', password: 'LanternDemo42!' }) });
     assert.equal(response.status, 302);
     cookie = response.headers.get('set-cookie').split(';')[0];
     await page('/orders', /PL-1042/);

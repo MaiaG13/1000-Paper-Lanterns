@@ -1,8 +1,32 @@
-<h1>{{title}}</h1>
-{{#if error}}<p role="alert">{{error}}</p>{{/if}}
-<form method="post" action="/login">
-  <label>Email <input type="email" name="email" autocomplete="username" required></label>
-  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-  <button>Sign in</button>
-</form>
-<p><a href="/signup">Create account</a></p>
+<div class="auth">
+  <div class="night" aria-hidden="true"></div>
+  <div class="auth-body">
+    <h1>{{title}}</h1>
+    <p class="muted">{{#if signup}}Save delivery addresses and keep track of your orders.{{else}}Welcome back. View your orders and saved addresses.{{/if}}</p>
+    <form method="post" action="{{#if signup}}/signup{{else}}/login{{/if}}" data-account="{{#if signup}}signup{{else}}login{{/if}}">
+      {{> csrf}}
+      <p role="alert" tabindex="-1">{{error}}</p>
+      {{#if signup}}
+        <div class="pair">
+          <label>First name <input name="firstName" autocomplete="given-name" maxlength="50" required value="{{firstName}}"></label>
+          <label>Last name <input name="lastName" autocomplete="family-name" maxlength="50" required value="{{lastName}}"></label>
+        </div>
+      {{/if}}
+      <label>Email <input type="email" name="email" autocomplete="username" required maxlength="254" value="{{email}}"></label>
+      <label>Password
+        <input type="password" name="password" required maxlength="72" {{#if signup}}minlength="10" autocomplete="new-password" aria-describedby="password-help"{{else}}autocomplete="current-password"{{/if}}>
+      </label>
+      {{#if signup}}
+        <p id="password-help" class="hint">Use at least 10 characters and at most 72 bytes.</p>
+        <label>Confirm password <input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="72"></label>
+      {{/if}}
+      <button>{{title}}</button>
+    </form>
+    {{#if signup}}
+      <p>Already have an account? <a href="/login">Sign in</a></p>
+    {{else}}
+      <p>New here? <a href="/signup">Create an account</a></p>
+    {{/if}}
+  </div>
+</div>
+<script type="module" src="/public/js/accounts.js"></script>

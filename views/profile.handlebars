@@ -1,0 +1,39 @@
+<div class="profile">
+  <div class="identity">
+    <p class="kicker">{{#if owner}}Shop owner{{else}}Customer{{/if}} account</p>
+    <h1>{{profile.firstName}} {{profile.lastName}}</h1>
+    <p>{{profile.email}}</p>
+    <a href="/orders">View {{#if owner}}shop{{else}}my{{/if}} orders →</a>
+  </div>
+  <section aria-labelledby="book">
+    <div class="section-heading">
+      <h2 id="book">Saved addresses</h2>
+      <a class="button" href="/profile/addresses/new">Add address</a>
+    </div>
+    {{#each profile.addresses}}
+      <article class="address-card">
+        <h3>{{label}} {{#if isDefault}}<span class="tag">Default</span>{{/if}}</h3>
+        <p>{{fullName}}<br>{{street}}<br>{{city}}, {{state}} {{zip}}</p>
+        <div class="actions">
+          <a href="/profile/addresses/{{_id}}/edit" aria-label="Edit {{label}}">Edit</a>
+          {{#unless isDefault}}
+            <form action="/profile/addresses/{{_id}}/default" method="post">
+              {{> csrf}}
+              <button class="link" aria-label="Make default for {{label}}">Make default</button>
+            </form>
+          {{/unless}}
+          <details>
+            <summary aria-label="Remove {{label}}">Remove</summary>
+            <form method="post" action="/profile/addresses/{{_id}}/delete">
+              {{> csrf}}
+              <p>Remove this address?</p>
+              <button>Confirm removal</button>
+            </form>
+          </details>
+        </div>
+      </article>
+    {{else}}
+      <p class="empty">No saved addresses yet. Your first address will become your default.</p>
+    {{/each}}
+  </section>
+</div>

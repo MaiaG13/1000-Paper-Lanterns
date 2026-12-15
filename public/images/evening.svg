@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 680">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#112d39"/><stop offset=".66" stop-color="#326064"/><stop offset="1" stop-color="#efa568"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffb74e" stop-opacity=".48"/><stop offset="1" stop-color="#f68832" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="silk">
+      <stop stop-color="#fff6ae"/><stop offset=".5" stop-color="#ffbe52"/><stop offset=".84" stop-color="#f67829"/><stop offset="1" stop-color="#c6411c"/>
+    </radialGradient>
+    <g id="lamp">
+      <circle r="200" fill="url(#glow)"/>
+      <path stroke="#13272a" stroke-width="2" d="M0 -1600V-87M0 86v63"/>
+      <path fill="#d24b23" d="M-6 159L-3 118H3L6 159Z"/>
+      <circle cy="112" r="5" fill="#f4a83d"/>
+      <rect x="-33" y="-93" width="66" height="186" rx="5" fill="#311d19"/>
+      <rect x="-99" y="-85" width="198" height="170" rx="79" fill="url(#silk)"/>
+      <g fill="none" stroke="#9f3315" opacity=".62">
+        <path d="M-57 -77Q0 -59 57 -77M-75 -65Q0 -48 75 -65M-87 -51Q0 -35 87 -51M-94 -37Q0 -21 94 -37M-98 -22Q0 -6 98 -22M-99 -7Q0 9 99 -7M-99 8Q0 24 99 8M-97 23Q0 39 97 23M-93 38Q0 54 93 38M-85 53Q0 69 85 53M-70 67Q0 83 70 67"/>
+        <ellipse rx="67" ry="85"/><ellipse rx="29" ry="85"/>
+      </g>
+    </g>
+    <path id="star" d="M0 -6 1 0 5 1 1 2 0 8 -1 2 -5 1 -1 0Z" fill="#fff5bc"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h440v680H0z"/>
+  <circle cx="204" cy="120" r="46" fill="#fff0c1"/>
+  <g fill="#ffe59d">
+    <circle cx="59" cy="87" r="2"/><circle cx="290" cy="68" r="1.6"/><circle cx="247" cy="174" r="1.8"/>
+    <circle cx="87" cy="141" r="1.4"/><circle cx="371" cy="220" r="2"/><circle cx="184" cy="435" r="2"/>
+    <circle cx="263" cy="372" r="1.5"/><circle cx="73" cy="386" r="2"/><circle cx="397" cy="100" r="1.5"/>
+  </g>
+  <use href="#star" x="297" y="122"/><use href="#star" x="61" y="204"/>
+  <use href="#star" x="340" y="399"/><use href="#star" x="219" y="472"/>
+  <path fill="#426261" d="M0 540Q79 441 176 529T440 476V680H0Z"/>
+  <path fill="#274b4e" d="M0 506C141 557 209 643 440 503V680H0Z"/>
+  <path fill="#14343d" d="M0 589C139 476 204 683 440 555V680H0Z"/>
+  <path fill="#102832" d="M0 611Q99 689 235 621T440 630V680H0Z"/>
+  <use href="#lamp" transform="translate(325 296) scale(.58)"/>
+  <use href="#lamp" transform="translate(139 260) scale(.93)"/>
+  <use href="#lamp" transform="translate(261 442) scale(.29)"/>
+</svg>

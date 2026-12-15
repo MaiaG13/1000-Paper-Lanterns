@@ -1,0 +1,24 @@
+<div class="panel">
+  <a href="/profile">← My profile</a>
+  <h1>{{title}}</h1>
+  <p class="muted">US shipping addresses only. All text fields are required.</p>
+  <form method="post" action="{{action}}" data-account="address">
+    {{> csrf}}
+    <p role="alert" tabindex="-1">{{error}}</p>
+    <label>Address label <input name="label" placeholder="Home or work" value="{{address.label}}" required maxlength="40"></label>
+    <label>Recipient’s full name <input name="fullName" autocomplete="shipping name" value="{{address.fullName}}" required maxlength="100"></label>
+    <label>Street address, including apartment or suite <input name="street" autocomplete="shipping address-line1" value="{{address.street}}" required maxlength="150"></label>
+    <label>City <input name="city" autocomplete="shipping address-level2" value="{{address.city}}" required maxlength="80"></label>
+    <div class="pair">
+      <label>State code <input name="state" placeholder="NJ" autocomplete="shipping address-level1" value="{{address.state}}" required minlength="2" maxlength="2"></label>
+      <label>ZIP code <input name="zip" autocomplete="shipping postal-code" value="{{address.zip}}" required maxlength="10" pattern="[0-9]{5}(-[0-9]{4})?" title="12345 or 12345-6789"></label>
+    </div>
+    {{#if currentDefault}}
+      <p>This is your default address.</p>
+    {{else}}
+      <label class="check"><input type="checkbox" name="isDefault" {{#if address.isDefault}}checked{{/if}}> Make this my default address</label>
+    {{/if}}
+    <div class="actions"><button>Save address</button><a href="/profile">Cancel</a></div>
+  </form>
+</div>
+<script type="module" src="/public/js/accounts.js"></script>
