@@ -54,6 +54,24 @@ Try changing the quantity to 5 and then 10. The discount goes from 5% to 10%. On
 
 At checkout, you can use a saved address or enter one just for that order. The server recalculates the price and saves a copy of the design, total and shipping address. That way, editing a product or changing your address later won’t change an order you already placed.
 
+### Track and manage orders
+
+Orders move through Pending, Accepted, In Production, Shipped and Completed, or stop at Rejected or Cancelled. Every change is saved to the order’s status history with who made it, when and a note.
+
+As the sample customer, open **My orders**. Your active orders show their progress, estimated completion date or tracking number, and any unread messages. Below them, you can filter your order history by status and sort it without reloading the page.
+
+- Open `PL-1040` (Pending) and click **Edit order**. Change the quantity and save. The server recalculates the price with the same code as checkout.
+- You can cancel a Pending or Accepted order from its page. Once production starts, you have to ask the owner in messages.
+- Open a closed order, such as `PL-1044`, and click **Order again** to reopen the builder with the same design.
+
+As the owner, open **Shop orders**. It starts with your open orders and how many are waiting at each step. You can search by order number, customer or lantern.
+
+- Open `PL-1040` and accept it. You’ll need to pick an estimated completion date. You can also reject it, but you’ll have to give a reason.
+- Open `PL-1041` (Accepted) and click **Change order** to apply a change the customer asked for. You can add a price adjustment, like `-10` for a discount, and the customer sees your reason.
+- Open `PL-1042` and mark it shipped with a carrier and tracking number, then mark `PL-1043` completed.
+
+With JavaScript on, these actions update the order page without reloading it. Customers can only open their own orders. Changing the order ID in the address bar shows “Page not found.”
+
 ### Message the owner
 
 The easiest way to test this is to sign in as the customer in a regular browser window and as the owner in a private window. That way you can use both accounts at once.
@@ -90,7 +108,7 @@ If your local database still has Spiral Weave and Classic Weave, run `npm run up
 | --- | --- |
 | `npm run dev` | Restarts the server when you edit the code. |
 | `npm test` | Runs the unit tests without MongoDB. |
-| `npm run test:accounts` | Tests both roles, permissions, product management, settings, messages and reviews. It creates and removes a temporary local database. |
+| `npm run test:accounts` | Tests both roles, permissions, product management, settings, messages, reviews and the order workflow. It creates and removes a temporary local database. |
 | `node scripts/smoke.js` | Checks the seeded catalog, builder and checkout. This places a sample order, so run it against a seeded development database. |
 
 ### Working on a feature

@@ -67,7 +67,12 @@ function tierText(shop) {
   return tiers.map(t => t.percentOff + '% off ' + t.minQuantity + ' or more').join(', ');
 }
 
-async function renderBuilder(req, res, product, raw = null, error = '') {
+/**
+ * Renders the builder. Order edits and "order again" (routes/orders.js) reuse it with prefilled
+ * choices. `edit` switches the form to change an existing order:
+ * { action, back, orderNumber, owner, customerId, submitLabel, title }.
+ */
+export async function renderBuilder(req, res, product, raw = null, error = '', edit = null) {
   const size = sizes.includes(raw?.size) ? raw.size : product.size;
   const [groups, shop] = await Promise.all([getBuilderOptions(size), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
@@ -76,7 +81,8 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
     quantity: raw ? text(raw.quantity) : '1', neededBy: text(raw?.neededBy),
     giftMessage: text(raw?.giftMessage), notes: text(raw?.notes),
     fullName: text(raw?.fullName), street: text(raw?.street), city: text(raw?.city),
-    state: text(raw?.state), zip: text(raw?.zip)
+    state: text(raw?.state), zip: text(raw?.zip),
+    adjustment: text(raw?.adjustment), adjustmentNote: text(raw?.adjustmentNote)
   };
 
   let summary = EMPTY;
@@ -93,20 +99,21 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
   const user = req.session.user;
   let addresses = [];
   let newAddress = true;
-  if (user?.role === 'customer') {
-    const saved = (await getProfile(user.id))?.addresses ?? [];
-    const pick = raw ? text(raw.addressId) : saved.find(a => a.isDefault)?._id.toString() ?? '';
+  if (user?.role === 'customer' || edit) {
+    // When the owner changes an order, offer the customer's saved addresses.
+    const saved = (await getProfile(edit?.customerId ?? user.id))?.addresses ?? [];
+    const pick = raw?.addressId !== undefined ? text(raw.addressId) : saved.find(a => a.isDefault)?._id.toString() ?? '';
     addresses = saved.map(a => ({ ...a, id: a._id.toString(), checked: a._id.toString() === pick }));
     newAddress = !addresses.some(a => a.checked);
   }
 
   res.render('builder', {
-    title: 'Design your ' + product.name, product, shop, summary, quoteError, error, values,
+    title: edit?.title ?? 'Design your ' + product.name, product, shop, summary, quoteError, error, values, edit,
     withRemote: raw?.remote === 'Remote',
     sizes: sizes.map(value => ({ value, selected: value === size })),
     groups: groupsForView(groups, selection, size, shop), tiers: tierText(shop),
     minDate: isoDate(new Date(shopToday().getTime() + 86400000)), maxQuantity: MAX_QUANTITY,
-    canOrder: user?.role === 'customer', addresses, newAddress
+    canOrder: user?.role === 'customer' || Boolean(edit), addresses, newAddress
   });
 }
 

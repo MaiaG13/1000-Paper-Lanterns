@@ -1,0 +1,46 @@
+<p class="muted results-count">{{count}} {{#if single}}order{{else}}orders{{/if}}</p>
+{{#if rows.length}}
+  <div class="table-wrap" role="region" aria-label="Order list, scrolls sideways on small screens" tabindex="0">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          {{#if owner}}<th scope="col">Customer</th>{{/if}}
+          <th scope="col">Lantern</th>
+          <th scope="col">Placed</th>
+          <th scope="col">Needed by</th>
+          <th scope="col">Status</th>
+          <th scope="col">Total</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+          <tr>
+            <th scope="row">
+              <a href="/orders/{{id}}">{{orderNumber}}</a>
+              <a href="/orders/{{id}}#messages" class="tag" data-count="{{id}}" {{#unless unread}}hidden{{/unless}}>{{unread}} unread</a>
+            </th>
+            {{#if ../owner}}<td>{{customerName}}</td>{{/if}}
+            <td>{{quantity}} × {{productName}}</td>
+            <td>{{placed}}</td>
+            <td>{{#if neededBy}}{{neededBy}}{{#if rush}} <span class="tag">Rush</span>{{/if}}{{else}}<span class="muted-text">None</span>{{/if}}</td>
+            <td>
+              <span class="status {{statusClass}}">{{status}}</span>
+              {{#if trackingNumber}}<br><small>{{carrier}} {{trackingNumber}}</small>
+              {{else if estimatedCompletion}}<br><small>Est. {{estimatedCompletion}}</small>{{/if}}
+            </td>
+            <td class="money">{{total}}</td>
+            <td class="row-actions">
+              {{#if editable}}<a href="/orders/{{id}}/edit" aria-label="{{#if ../owner}}Change{{else}}Edit{{/if}} order {{orderNumber}}">{{#if ../owner}}Change{{else}}Edit{{/if}}</a>{{/if}}
+              {{#if reviewable}}<a href="/orders/{{id}}#your-review" aria-label="Review order {{orderNumber}}">Review purchase</a>{{/if}}
+              {{#unless ../owner}}{{#unless steps}}<a href="/orders/{{id}}/again" aria-label="Order {{orderNumber}} again">Order again</a>{{/unless}}{{/unless}}
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+{{else}}
+  <p class="empty">{{#if filtered}}No orders match these filters.{{else}}No orders yet. <a href="/products">Browse lanterns</a> to design your first one.{{/if}}</p>
+{{/if}}
