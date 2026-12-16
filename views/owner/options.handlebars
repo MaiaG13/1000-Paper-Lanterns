@@ -1,0 +1,42 @@
+<h1>{{title}}</h1>
+{{#if message}}<p role="status" class="tag">{{message}}</p>{{/if}}
+<p>Changes apply to new quotes. Past orders keep the original names and prices.</p>
+<nav aria-label="Option categories">
+  {{#each groups}}<a href="#{{type}}">{{label}} ({{items.length}})</a>{{/each}}
+</nav>
+{{#each groups}}
+  <section class="option-group" id="{{type}}">
+    <div class="section-heading">
+      <h2>{{label}}</h2>
+      <a class="button" href="/owner/options/new?type={{type}}" aria-label="Add option to {{label}}">Add option</a>
+    </div>
+    {{#if missing}}<p role="alert">No active choice for {{missing}}. Customers cannot order these sizes until you add or restore a compatible choice.</p>{{/if}}
+    {{#each items}}
+      <article class="option-row">
+        <div>
+          <h3>{{name}} {{#unless isActive}}<span class="tag">Inactive</span>{{/unless}}</h3>
+          <p>{{description}}</p>
+          <p>{{sizes}} · {{#if color}}Shop color pricing{{else}}{{money price}} per lantern{{/if}}</p>
+        </div>
+        <div class="actions">
+          <a class="button secondary" href="/owner/options/{{_id}}/edit" aria-label="Edit {{name}}">Edit</a>
+          {{#if isActive}}
+            <details>
+              <summary aria-label="Deactivate {{name}}">Deactivate</summary>
+              <form method="post" action="/owner/options/{{_id}}/deactivate">
+                {{> csrf}}
+                <p>Remove {{name}} from future designs?</p>
+                <button>Confirm deactivation</button>
+              </form>
+            </details>
+          {{else}}
+            <form method="post" action="/owner/options/{{_id}}/restore">
+              {{> csrf}}
+              <button aria-label="Restore {{name}}">Restore</button>
+            </form>
+          {{/if}}
+        </div>
+      </article>
+    {{else}}<p>No options in this category yet.</p>{{/each}}
+  </section>
+{{/each}}

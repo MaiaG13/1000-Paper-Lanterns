@@ -17,7 +17,7 @@
             <label class="choice{{#unless available}} unavailable{{/unless}}">
               <input type="{{../input}}" name="{{../name}}" value="{{id}}"
                 {{#if checked}}checked{{/if}} {{#unless available}}disabled data-unavailable{{/unless}}>
-              <span class="choice-name">{{name}}</span>
+              <span class="choice-name">{{name}}{{#if description}}<small>{{description}}</small>{{/if}}</span>
               <span class="choice-price">{{#if available}}{{priceLabel}}{{else}}{{reason}}{{/if}}</span>
             </label>
           {{/each}}
