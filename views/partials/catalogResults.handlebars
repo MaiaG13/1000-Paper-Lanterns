@@ -8,7 +8,7 @@
           <h2>{{name}}</h2>
         </a>
         <strong>{{money basePrice}}</strong> · {{leadTimeDays}} days to make
-        <p>{{style}} · All four sizes · {{#if reviewCount}}{{rating}} / 5 ({{reviewCount}}){{else}}No reviews yet{{/if}}</p>
+        <p>{{style}}{{#if sizes}} · {{sizes}}{{/if}} · {{#if reviewCount}}{{rating}} / 5 ({{reviewCount}}){{else}}No reviews yet{{/if}}</p>
       </article>
     {{/each}}
   </div>

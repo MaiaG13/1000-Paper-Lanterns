@@ -5,8 +5,20 @@ const router = Router();
 router.get('/', async (req, res) => {
   const query = req.query;
   const products = await listProducts(query);
+  const activeProducts = await listProducts();
   const choices = (values, selected) => values.map(value => ({ value, selected: value === selected }));
-  for (const item of products) item.rating = item.averageRating.toFixed(1);
+  const sizesByStyle = new Map();
+  for (const product of activeProducts) {
+    if (!sizesByStyle.has(product.style)) sizesByStyle.set(product.style, new Set());
+    sizesByStyle.get(product.style).add(product.size);
+  }
+  for (const item of products)
+  {
+    item.rating = item.averageRating.toFixed(1);
+
+    const count = sizesByStyle.get(item.style)?.size ?? 0;
+    item.sizes = count === 4 ? `All four sizes` : count > 1 ? `${count} sizes` : count === 1 ? '1 size' : '';
+  }
   const results = { products, count: products.length, single: products.length === 1 };
   if (req.get('X-Catalog-Results') === '1') {
     return res.render('partials/catalogResults', { ...results, layout: false });
