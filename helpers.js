@@ -365,7 +365,7 @@ export const checkState = (state) => {
     return checkString(state, "state", {
         uppercase: true,
         allowedValues: [
-            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DC", "DE", "FL", "GA",
             "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
             "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
             "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
@@ -682,7 +682,7 @@ export const calculateUnitPrice = (basePrice, optionsTotal) => {
 };
 
 export const calculateSubtotal = (unitPrice, quantity) => {
-    return unitPrice * quantity;
+    return (Math.round(unitPrice * 100) * quantity) / 100;
 };
 
 export const calculateBulkDiscount = (subtotal, quantity, tiers) => {
@@ -730,15 +730,15 @@ export const calculateRushFee = (subtotal, neededBy, leadTimeDays, rushFeePercen
         return 0;
     }
 
-    return subtotal * rushFeePercent/100;
+    return Math.round(Math.round(subtotal * 100) * rushFeePercent / 100) / 100;
 };
 
 export const calculateShipping = (shippingPrice, quantity) => {
-    return shippingPrice * quantity;
+    return Math.round(shippingPrice * quantity * 100) / 100;
 };
 
 export const calculateTotal = (subtotal, bulkDiscount, rushFee, shipping, adjustment) => {
-    return subtotal - bulkDiscount + rushFee + shipping + adjustment;
+    return (Math.round(subtotal * 100) - Math.round(bulkDiscount * 100) + Math.round(rushFee * 100) + Math.round(shipping * 100) + Math.round(adjustment * 100)) / 100;
 };
 
 export const calculatePriceBreakdown = (product, customization, quantity, neededBy, settings) => {
