@@ -1,5 +1,5 @@
 import { products } from '../config/database.js';
-import { styles, sizes, checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
+import { styles, sizes, checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError, checkStyle, checkSize } from '../helpers.js';
 
 export { styles, sizes };
 export const sorts = {
@@ -19,12 +19,10 @@ function present(value) {
 export function catalogQuery({ style, size, minPrice, maxPrice, q, sort = '' } = {}) {
   const filter = { isActive: true };
   if (present(style)) {
-    if (!styles.includes(style)) throw new InputError('Choose a listed style.');
-    filter.style = style;
+    filter.style = checkStyle(style);
   }
   if (present(size)) {
-    if (!sizes.includes(size)) throw new InputError('Choose a listed size.');
-    filter.size = size;
+    filter.size = checkSize(size);
   }
   if (present(minPrice) || present(maxPrice)) {
     const range = {};
@@ -64,9 +62,8 @@ export function getOwnerProduct(id) {
 
 // Keep review aggregates, publication state and order history out of the edit form.
 export function productFields(input) {
-  const { style, size } = input;
-  if (!styles.includes(style)) throw new InputError('Choose a listed style.');
-  if (!sizes.includes(size)) throw new InputError('Choose a listed size.');
+  const style = checkStyle(input.style);
+  const size = checkSize(input.size);
   const name = sanitizeText(checkString(input.name, 'Product name', 100), 100);
   const description = sanitizeText(checkString(input.description, 'Description', 2000));
   const basePrice = checkPrice(input.basePrice);
@@ -82,6 +79,7 @@ export async function createProduct(input, images) {
     ...fields, images: productImages(images, fields.style), isActive: true,
     reviews: [], reviewCount: 0, averageRating: 0, createdAt: new Date()
   });
+  if (!result.acknowledged || !result.insertedId){throw new Error('Could not create product');}
   return result.insertedId;
 }
 
@@ -89,12 +87,14 @@ export async function updateProduct(id, input, images) {
   const fields = productFields(input);
   if (images !== undefined) fields.images = productImages(images, fields.style);
   const result = await products.updateOne({ _id: checkId(id) }, { $set: fields });
+  if (!result.acknowledged){throw new Error('Could not update product');}
   return result.matchedCount === 1;
 }
 
 export async function setProductActive(id, isActive) {
   if (typeof isActive !== 'boolean') throw new InputError('Invalid product status.');
   const result = await products.updateOne({ _id: checkId(id) }, { $set: { isActive } });
+    if (!result.acknowledged){throw new Error('Could not update product status');}
   return result.matchedCount === 1;
 }
 
