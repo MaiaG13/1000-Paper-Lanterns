@@ -38,6 +38,16 @@ Use **Create account** to register a customer. Passwords require 10 or more char
 - **Forms** that change data must include `{{> csrf}}` inside the form. For JavaScript requests, send the hidden `_csrf` field or set `X-CSRF-Token` to `document.querySelector('meta[name="csrf-token"]').content`. Use `Accept: application/json` for JSON error responses. GET requests should never change data.
 - **Validation** for account forms lives in `public/js/account-fields.js`. The client, routes and data functions each run the same checks. The data layer hashes passwords with bcryptjs. Templates receive profile data without password hashes.
 
+## Builder and checkout
+
+Open any lantern and choose **Customize this lantern**, or go to `/builder/<product id>`. Guests can price a design; customers can order it. After seeding, the Medium Shell with Spiral Weave, Ivory, Sea Glass and Gold, plug-in lighting and gift wrap totals **$272 for two**.
+
+- **Pricing** lives in `data/pricing.js`. `calculatePrice(productId, design)` loads the product, the chosen options and the shop settings, then calls the pure `priceDesign`. Money is computed in cents. Use it for quotes, checkout, Pending-order edits and the seed so every total agrees.
+- **Rules.** One pattern and one lighting choice, 1 to `maxColors` colors, optional add-ons, quantity 1 to 100. Inactive options or options outside the product's `allowedSizes` are rejected, and the builder shows them disabled with the reason. A needed-by date must be after today (shop time, New York); sooner than the product's `leadTimeDays` adds the rush fee. The highest bulk tier the quantity reaches applies, then the rush fee is taken on the discounted subtotal.
+- **Routes** in `routes/builder.js`: `GET /builder/:id`, `POST /builder/:id/quote` (JSON, guests allowed), `POST /builder/:id/order` (customers only) and `GET /builder/placed/:orderId`. `/checkout` redirects to the catalog.
+- **Orders** are created by `placeOrder` in `data/checkout.js` with status Pending, a `PL-#####` number and the first status history entry. Prices, customer IDs and statuses from the browser are ignored. The shipping address is copied from a saved address or a one-time address checked with the profile address rules.
+- **Tests.** `npm test` covers the pricing rules. `node scripts/smoke.js` now also requests a quote, places an order as the customer and confirms the owner cannot order.
+
 ## Working together
 
 For write access, accept the team invite. Clone the repository, then use a personal feature branch. For example
@@ -54,7 +64,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | --- | --- | --- |
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
 | Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner forms, create/edit/archive, tiers, image handling and remaining filters |
-| Builder | routes/builder.js previews size-compatible options and settings | Implement data/pricing.js, quotes, checkout and immutable order snapshots |
+| Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
 

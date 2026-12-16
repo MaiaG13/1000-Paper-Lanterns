@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { app } from '../app.js';
-import { closeDatabase, products, orders } from '../config/database.js';
+import { closeDatabase, products, orders, options } from '../config/database.js';
 
 const server = app.listen(0, '127.0.0.1');
 try {
@@ -14,6 +14,28 @@ try {
     assert.match(await response.text(), expected);
   }
   const product = await products.findOne({ style: 'Shell' });
+  const ids = Object.fromEntries((await options.find().toArray()).map(o => [o.name, o._id.toString()]));
+  const design = { patternId: ids['Spiral Weave'], colorIds: [ids.Ivory, ids['Sea Glass'], ids.Gold],
+    lightingId: ids['Plug-in LEDs'], addOnIds: [ids['Gift Wrap']], quantity: '2' };
+
+  // Builder: a live quote, then a real order for customers; owners are refused.
+  async function checkout(role) {
+    const html = await (await fetch(base + '/builder/' + product._id, { headers: { cookie } })).text();
+    const token = html.match(/name="_csrf" value="([a-f0-9]+)"/)[1];
+    const quote = await fetch(base + '/builder/' + product._id + '/quote', { method: 'POST',
+      headers: { cookie, 'X-CSRF-Token': token, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(design) });
+    assert.equal((await quote.json()).summary.total, 272, 'quote total');
+    const form = new URLSearchParams({ _csrf: token, patternId: design.patternId, lightingId: design.lightingId,
+      quantity: '2', addressId: html.match(/name="addressId" value="([a-f0-9]{24})"/)?.[1] ?? 'new' });
+    for (const id of design.colorIds) form.append('colorIds', id);
+    form.append('addOnIds', design.addOnIds[0]);
+    const placed = await fetch(base + '/builder/' + product._id + '/order', { method: 'POST',
+      redirect: 'manual', headers: { cookie }, body: form });
+    if (role === 'owner') return assert.equal(placed.status, 403, 'owner order');
+    assert.equal(placed.status, 303, 'order placed');
+    await page(placed.headers.get('location'), /PL-\d{5}[\s\S]*\$272\.00/);
+  }
   const order = await orders.findOne({ status: 'In Production' });
   await page('/products?q=shell', /Medium Shell/);
   await page('/products/' + product._id, /Sam S\./);
@@ -29,6 +51,7 @@ try {
     cookie = response.headers.get('set-cookie').split(';')[0];
     await page('/orders', /PL-1042/);
     await page('/orders/' + order._id, /pale gold/);
+    await checkout(role);
     const admin = await fetch(base + '/owner/products', { headers: { cookie } });
     assert.equal(admin.status, role === 'owner' ? 200 : 403);
   }

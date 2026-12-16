@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { config } from './config/index.js';
 import { users, settings, options, products, orders, closeDatabase } from './config/database.js';
 import { validateReview } from './data/reviews.js';
+import { priceDesign, shopToday } from './data/pricing.js';
 import { sanitizeText } from './helpers.js';
 
 // Local fixtures only. Replace snapshots with calls to checkout and workflow as they land.
@@ -22,8 +23,9 @@ async function seed() {
     { _id: customer, firstName: 'Sam', lastName: 'Sample', email: 'customer@example.com', hashedPassword,
       role: 'customer', addresses: [{ ...shippingAddress, _id: new ObjectId(), label: 'Home', isDefault: true }], createdAt: now }
   ]);
-  await settings.insertOne({ maxColors: 4, extraColorPrice: 2.5, rushFeePercent: 20,
-    bulkDiscountTiers: [{ minQuantity: 5, percentOff: 5 }, { minQuantity: 10, percentOff: 10 }], updatedAt: now });
+  const shop = { maxColors: 4, extraColorPrice: 2.5, rushFeePercent: 20,
+    bulkDiscountTiers: [{ minQuantity: 5, percentOff: 5 }, { minQuantity: 10, percentOff: 10 }], updatedAt: now };
+  await settings.insertOne(shop);
   const choices = [
     ['pattern', 'Spiral Weave', 10], ['color', 'Ivory', 0], ['color', 'Sea Glass', 0],
     ['color', 'Gold', 0], ['lighting', 'Plug-in LEDs', 8], ['addOn', 'Gift Wrap', 6],
@@ -41,19 +43,19 @@ async function seed() {
     images: ['/public/images/' + style + '.svg'], isActive: true, averageRating: 0,
     reviewCount: 0, reviews: [], createdAt: now }));
   await products.insertMany(catalog);
-  const [pattern, ivory, glass, gold, lighting, wrap] = choices.map(({ _id, name, price }) => ({ optionId: _id, name, price }));
+  const [pattern, ivory, glass, gold, lighting, wrap] = choices;
   const [product] = catalog;
+  // Priced by the same code as checkout: the Medium Shell example totals $272 for two.
+  const { customization, priceBreakdown } = priceDesign(product, choices, shop, {
+    patternId: pattern._id, colorIds: [ivory._id, glass._id, gold._id], lightingId: lighting._id,
+    addOnIds: [wrap._id], quantity: 2, neededBy: null, giftMessage: '' }, shopToday(now));
   const flow = ['Pending', 'Accepted', 'In Production', 'Shipped', 'Completed'];
   const samples = [...flow, 'Rejected', 'Cancelled'].map((status, i) => {
     const shipped = i === 3 || i === 4;
     const history = i < flow.length ? flow.slice(0, i + 1) : ['Pending', status];
     return {
       _id: new ObjectId(), orderNumber: 'PL-' + (1040 + i), customerId: customer, productId: product._id,
-      customization: { productName: product.name, style: product.style, size: product.size, pattern,
-        colors: [ivory, glass, gold], lighting, addOns: [wrap], giftMessage: '' },
-      quantity: 2, neededBy: null, notes: '', shippingAddress,
-      priceBreakdown: { basePrice: 95, optionsTotal: 24, colorCharge: 5, unitPrice: 124, subtotal: 248,
-        bulkDiscount: 0, rushFee: 0, shipping: 24, adjustment: 0, adjustmentNote: null, total: 272 },
+      customization, quantity: 2, neededBy: null, notes: '', shippingAddress, priceBreakdown,
       status, estimatedCompletion: history.includes('Accepted') ? now : null,
       carrier: shipped ? 'Demo Post' : null, trackingNumber: shipped ? 'TEST-' + i : null,
       statusHistory: history.map((step, index) => ({ _id: new ObjectId(), status: step,
