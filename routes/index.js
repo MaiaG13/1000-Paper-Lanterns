@@ -13,7 +13,6 @@ router.use('/products', catalog);
 router.use('/builder', builder);
 router.use('/orders', requireLogin, orders);
 router.use('/owner', requireLogin, requireOwner, owner);
-router.get('/checkout', requireLogin, (req, res) => res.render('notice', {
-  title: 'Checkout', message: 'Checkout is under development.'
-}));
+// Checkout happens on each lantern's builder page (/builder/:id), so start from the catalog.
+router.get('/checkout', (req, res) => res.redirect('/products'));
 export default router;

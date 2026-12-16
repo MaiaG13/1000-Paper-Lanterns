@@ -1,0 +1,23 @@
+<div class="panel placed">
+  <p class="kicker">Order placed</p>
+  <h1>Thank you, {{user.firstName}}</h1>
+  <p>Your order <strong>{{order.orderNumber}}</strong> is <span class="tag">{{order.status}}</span>. The shop will review it, confirm a completion date and arrange payment.</p>
+
+  <h2>Your lantern</h2>
+  <p>{{order.quantity}} × {{c.productName}}<br>
+    {{c.pattern.name}} · {{colorNames}} · {{c.lighting.name}}{{#if addOnNames}} · {{addOnNames}}{{/if}}</p>
+  {{#if c.giftMessage}}<p>Gift message: “{{c.giftMessage}}”</p>{{/if}}
+  {{#if neededBy}}<p>Needed by {{neededBy}}</p>{{/if}}
+  {{#if order.notes}}<p>Notes: {{order.notes}}</p>{{/if}}
+
+  <h2>Ships to</h2>
+  <p>{{address.fullName}}<br>{{address.street}}<br>{{address.city}}, {{address.state}} {{address.zip}}</p>
+
+  <h2>Price</h2>
+  {{> priceSummary}}
+
+  <div class="actions">
+    <a class="button" href="/orders/{{order._id}}">View order</a>
+    <a href="/products">Keep shopping</a>
+  </div>
+</div>

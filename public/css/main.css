@@ -126,3 +126,39 @@ details form { padding-bottom: .5rem }
   nav { font-size: .9rem }
   nav .button { padding: .55rem }
 }
+
+/* Custom order builder and checkout (Justin) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; padding: .6rem .9rem; border: 1px solid #998671; border-radius: .45rem; resize: vertical }
+.builder { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); gap: 2.5rem; align-items: start }
+.builder-summary { position: sticky; top: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1.5rem }
+.builder-summary h2 { margin-top: 0 }
+.builder-summary button, .builder-summary .button { width: 100%; margin-top: 1rem }
+.builder-summary .hint { margin: .75rem 0 0 }
+.choice-group { border: 0; padding: 0; margin: 0 0 2rem }
+.choice-group legend { font-family: Georgia, serif; font-size: 1.5rem; padding: 0; margin-bottom: .6rem }
+.choice-group .hint { margin: -.2rem 0 .8rem }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .6rem; margin-bottom: 1rem }
+.choice { display: grid; grid-template-columns: auto 1fr; gap: .15rem .6rem; align-items: center; margin: 0; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: .7rem; background: white; font-weight: 400; cursor: pointer }
+.choice:has(input:checked) { border-color: var(--clay); box-shadow: inset 0 0 0 1px var(--clay); background: #fff7f0 }
+.choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--clay) }
+.choice-name { font-weight: 600 }
+.choice-price { grid-column: 2; font-size: .88rem; color: var(--muted) }
+.choice.unavailable { cursor: not-allowed; background: transparent; border-style: dashed }
+.choice.unavailable .choice-name { color: var(--muted) }
+.choice:has(input:disabled:not([data-unavailable])) { opacity: .6; cursor: not-allowed }
+.new-address { padding-top: .5rem }
+.quote-status:empty { display: none }
+.quote-status { color: #862015; font-size: .92rem }
+.price-summary { width: 100%; border-collapse: collapse; font-size: .95rem; transition: opacity .15s }
+.price-summary th { text-align: left; font-weight: 400; padding: .35rem 0 }
+.price-summary td { text-align: right; padding: .35rem 0; white-space: nowrap; font-variant-numeric: tabular-nums }
+.price-summary .subtotal-row th, .price-summary .subtotal-row td { border-top: 1px solid var(--line); padding-top: .6rem }
+.price-summary .total-row th, .price-summary .total-row td { border-top: 2px solid var(--ink); padding-top: .7rem; font-size: 1.2rem; font-weight: 700 }
+.price-summary.stale, .price-summary[aria-busy="true"] { opacity: .5 }
+.placed { max-width: 40rem }
+.placed .actions { margin-top: 1.5rem }
+@media (max-width: 860px) {
+  .builder { grid-template-columns: 1fr }
+  .builder-summary { position: static }
+}

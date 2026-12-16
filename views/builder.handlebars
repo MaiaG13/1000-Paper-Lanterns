@@ -1,4 +1,92 @@
+<p><a href="/products/{{product._id}}">← {{product.name}}</a></p>
 <h1>{{title}}</h1>
-<p>Preview of available options · Up to {{settings.maxColors}} colors</p>
-<ul>{{#each options}}<li>{{name}} · {{money price}}</li>{{/each}}</ul>
-<p>Live quotes and checkout are under development.</p>
+<p class="muted">{{product.description}} Handwoven to order in about {{product.leadTimeDays}} days.</p>
+
+<form id="builder" class="builder" method="post" action="/builder/{{product._id}}/order"
+      data-quote-url="/builder/{{product._id}}/quote" data-max-colors="{{shop.maxColors}}">
+  {{> csrf}}
+  <div class="builder-choices">
+    <p role="alert" tabindex="-1" id="builder-error">{{error}}</p>
+
+    {{#each groups}}
+      <fieldset class="choice-group">
+        <legend>{{legend}}</legend>
+        {{#if hint}}<p class="hint" id="hint-{{key}}">{{hint}}</p>{{/if}}
+        <div class="choices">
+          {{#each choices}}
+            <label class="choice{{#unless available}} unavailable{{/unless}}">
+              <input type="{{../input}}" name="{{../name}}" value="{{id}}"
+                {{#if checked}}checked{{/if}} {{#unless available}}disabled data-unavailable{{/unless}}>
+              <span class="choice-name">{{name}}</span>
+              <span class="choice-price">{{#if available}}{{priceLabel}}{{else}}{{reason}}{{/if}}</span>
+            </label>
+          {{/each}}
+        </div>
+      </fieldset>
+    {{/each}}
+
+    <fieldset class="choice-group">
+      <legend>Quantity and timing</legend>
+      <div class="pair">
+        <label>Quantity
+          <input type="number" name="quantity" min="1" max="{{maxQuantity}}" step="1" inputmode="numeric" value="{{values.quantity}}" required>
+        </label>
+        <label>Needed by (optional)
+          <input type="date" name="neededBy" min="{{minDate}}" value="{{values.neededBy}}">
+        </label>
+      </div>
+      <p class="hint">Dates sooner than {{product.leadTimeDays}} days from today add a {{shop.rushFeePercent}}% rush fee.{{#if tiers}} Bulk pricing: {{tiers}}.{{/if}}</p>
+      <label>Gift message (optional)
+        <textarea name="giftMessage" maxlength="200" rows="2">{{values.giftMessage}}</textarea>
+      </label>
+    </fieldset>
+
+    {{#if canOrder}}
+      <fieldset class="choice-group">
+        <legend>Ship to</legend>
+        <div class="choices">
+          {{#each addresses}}
+            <label class="choice">
+              <input type="radio" name="addressId" value="{{id}}" {{#if checked}}checked{{/if}}>
+              <span class="choice-name">{{label}}{{#if isDefault}} <span class="tag">Default</span>{{/if}}</span>
+              <span class="choice-price">{{fullName}}, {{street}}, {{city}}, {{state}} {{zip}}</span>
+            </label>
+          {{/each}}
+          <label class="choice">
+            <input type="radio" name="addressId" value="new" {{#if newAddress}}checked{{/if}}>
+            <span class="choice-name">{{#if addresses.length}}A different address{{else}}Enter a shipping address{{/if}}</span>
+          </label>
+        </div>
+        <div class="new-address" id="new-address">
+          <label>Recipient’s full name <input name="fullName" autocomplete="shipping name" maxlength="100" value="{{values.fullName}}"></label>
+          <label>Street address, including apartment or suite <input name="street" autocomplete="shipping address-line1" maxlength="150" value="{{values.street}}"></label>
+          <label>City <input name="city" autocomplete="shipping address-level2" maxlength="80" value="{{values.city}}"></label>
+          <div class="pair">
+            <label>State code <input name="state" placeholder="NJ" autocomplete="shipping address-level1" maxlength="2" value="{{values.state}}"></label>
+            <label>ZIP code <input name="zip" autocomplete="shipping postal-code" maxlength="10" value="{{values.zip}}"></label>
+          </div>
+          <p class="hint">Used for this order only. To save addresses, visit your <a href="/profile">profile</a>.</p>
+        </div>
+      </fieldset>
+      <label>Notes for the maker (optional)
+        <textarea name="notes" maxlength="1000" rows="3">{{values.notes}}</textarea>
+      </label>
+    {{/if}}
+  </div>
+
+  <aside class="builder-summary" aria-labelledby="price-heading">
+    <h2 id="price-heading">Your price</h2>
+    <p class="quote-status" id="quote-status" role="status">{{quoteError}}</p>
+    {{> priceSummary}}
+    {{#if canOrder}}
+      <button>Place order</button>
+      <p class="hint">No payment is taken here. The shop reviews your order, confirms a completion date and arranges payment.</p>
+    {{else if owner}}
+      <p class="hint">You’re signed in as the shop owner. Customer accounts place orders.</p>
+    {{else}}
+      <p><a class="button" href="/login">Sign in to order</a></p>
+      <p class="hint">New here? <a href="/signup">Create an account</a>. Your design is priced either way.</p>
+    {{/if}}
+  </aside>
+</form>
+<script type="module" src="/public/js/builder.js"></script>
