@@ -56,7 +56,7 @@ At checkout, you can use a saved address or enter one just for that order. The s
 
 ### Track and manage orders
 
-Orders move through Pending, Accepted, In Production, Shipped and Completed, or stop at Rejected or Cancelled. Every change is saved to the order’s status history with who made it, when and a note.
+Orders move through Pending, Accepted, In Production, Shipped -+nd Completed, or stop at Rejected or Cancelled. Every change is saved to the order’s status history with who made it, when and a note.
 
 As the sample customer, open **My orders**. Your active orders show their progress, estimated completion date or tracking number, and any unread messages. Below them, you can filter your order history by status and sort it without reloading the page.
 
