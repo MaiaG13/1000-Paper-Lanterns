@@ -66,7 +66,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Maintain catalog, options and shop settings |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
-| Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
+| Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | Verified review CRUD, photo uploads and aggregate updates |
 
 ## Shared conventions
 
@@ -106,3 +106,11 @@ Use **Add tier** and **Remove** to edit the discount list. Select **Save setting
 Only the highest eligible threshold applies. For example, with 5% off at 5 lanterns and 10% off at 10, an order of 12 receives 10% off. The rush fee applies to the discounted subtotal before shipping. New quotes and checkout use the saved rules. Existing order snapshots remain unchanged.
 
 Run `npm test` for validation checks and `npm run test:accounts` for owner permissions, tier changes, quote totals and order history checks using a temporary local database.
+
+## Order messages
+
+Open an order from **My orders** or **Shop orders**. The owner and the customer who placed the order can exchange plain text messages up to 2,000 characters. Completed, cancelled and rejected orders keep their history and are read-only.
+
+The navigation shows the total number of unread incoming messages. Each order has its own unread link. With JavaScript enabled, visible tabs check for updates every 15 seconds. **Refresh** checks the open thread immediately. Only incoming messages that enter the visible conversation are marked read. Without JavaScript, sending still works through a regular form, but automatic refresh and read tracking require JavaScript.
+
+To test manually, sign in as the customer and the owner in separate browser profiles. Open PL-1042 as the customer and send a message. Check the owner’s order list for the unread badge, open the conversation and reply. Confirm that PL-1044 is read-only. Run `npm run test:accounts` for the isolated two-session checks.

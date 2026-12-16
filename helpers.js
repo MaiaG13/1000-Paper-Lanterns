@@ -640,9 +640,9 @@ export const checkStatusHistoryEntry = (entry) => {
 
 export const checkMessage = (message) => {
     const messageKeys = ["_id", "senderId", "senderRole", "text", "sentAt", "isRead"];
-     message = checkObject(message, "Message", {
-        requiredKeys: keys,
-        allowedKeys: keys
+    message = checkObject(message, "Message", {
+        requiredKeys: messageKeys,
+        allowedKeys: messageKeys
     });
 
     return {

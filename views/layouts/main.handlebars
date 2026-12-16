@@ -15,7 +15,7 @@
     <nav aria-label="Main">
       <a href="/products">Catalog</a>
       {{#if user}}
-        <a href="/orders">{{#if owner}}Shop orders{{else}}My orders{{/if}}</a>
+        <a href="/orders">{{#if owner}}Shop orders{{else}}My orders{{/if}} <span class="tag" id="unread-total" hidden></span></a>
         {{#if owner}}
           <a href="/owner/products">Products</a>
           <a href="/owner/options">Options</a>
@@ -34,5 +34,6 @@
   </header>
   <main id="content">{{{body}}}</main>
   <footer>1000 Paper Lanterns <span>CS 546 · Demo store · Sample data only</span></footer>
+  {{#if user}}<script type="module" src="/public/js/messages.js"></script>{{/if}}
 </body>
 </html>
