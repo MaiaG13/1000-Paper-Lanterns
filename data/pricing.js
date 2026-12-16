@@ -191,8 +191,9 @@ export async function getBuilderOptions(size) {
     groups[option.type].push({
       ...option,
       allowedSizes,
-      available: allowedSizes.includes(size)
+      available: option.type === 'pattern' ? allowedSizes.length > 0 : allowedSizes.includes(size)
     });
+
   }
   return groups;
 }

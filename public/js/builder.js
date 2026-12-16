@@ -37,7 +37,8 @@ function syncSize() {
   const size = form.elements.namedItem('size').value;
   const removed = [];
   for (const input of form.querySelectorAll('input[data-sizes]')) {
-    const available = input.dataset.sizes.split('|').includes(size);
+    const allowedSizes = input.dataset.sizes.split('|').filter(Boolean);
+    const available = size ? allowedSizes.includes(size) : allowedSizes.length > 0;    
     const label = input.closest('label');
     if (!available && input.checked) {
       input.checked = false;
@@ -53,10 +54,29 @@ function syncSize() {
     ? 'Removed choices unavailable in ' + size + ': ' + removed.join(', ') + '.' : '';
 }
 
+function syncStyle() {
+  const selectedStyle = form.querySelector('input[name="patternId"]:checked');
+  const allowedSizes = selectedStyle ? selectedStyle.dataset.sizes.split('|') : null;
+  for (const input of form.querySelectorAll('input[name="size"]'))
+  {
+    const available = allowedSizes === null || allowedSizes.includes(input.value);
+    if (!available && input.checked){input.checked = false;}
+    input.disabled = !available;
+    input.closest('label').classList.toggle('unavailable', !available);
+  }
+}
+
 function showSummary(summary) {
   for (const cell of table.querySelectorAll('[data-money]')) cell.textContent = money(summary[cell.dataset.money]);
   for (const cell of table.querySelectorAll('[data-value]')) cell.textContent = summary[cell.dataset.value];
   for (const row of table.querySelectorAll('[data-row]')) row.hidden = !summary[row.dataset.row];
+}
+
+function clearSummary() {
+  for (const cell of table.querySelectorAll('[data-money]'))
+  {
+    cell.textContent = cell.dataset.money === 'optionsTotal' ? '$0.00' : '—';
+  }
 }
 
 let latest = 0;
@@ -69,6 +89,7 @@ async function refresh() {
     table.removeAttribute('aria-busy');
     status.textContent = local;
     table.classList.add('stale');
+    clearSummary();
     return;
   }
   table.setAttribute('aria-busy', 'true');
@@ -113,6 +134,7 @@ function syncAddress() {
 form.addEventListener('change', event => {
   const name = event.target.name;
   if (name === 'size') syncSize();
+  if (name === 'patternId') syncStyle();
   if (name === 'addressId') syncAddress();
   if (pricedFields.has(name)) schedule(0);
 });
@@ -149,4 +171,6 @@ form.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => form.querySelector('aside button')?.removeAttribute('disabled'));
 
 syncSize();
+syncStyle();
 syncAddress();
+if(problem(design())) refresh();
