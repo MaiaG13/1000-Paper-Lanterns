@@ -11,6 +11,7 @@ if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url))
   throw new Error('Account checks require a local MongoDB server.');
 const database = 'paper_lanterns_accounts_' + randomUUID();
 process.env.DB_NAME = database;
+const { checkReviews } = await import('./reviewChecks.js');
 const { checkMessages } = await import('./messageChecks.js');
 const { checkOwnerSettings } = await import('./settingsChecks.js');
 const { checkOwnerOptions } = await import('./optionChecks.js');
@@ -167,6 +168,7 @@ try {
   await users.updateOne({ _id: customer._id }, { $set: { role: 'customer' } });
   await request('/owner/options', 403);
   await checkMessages(base, customer, password);
+  await checkReviews({ request, customer, published, base, cookie, token, png });
   await users.deleteOne({ _id: customer._id });
   await request('/profile', 401);
   await request('/profile', 302);

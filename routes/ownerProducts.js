@@ -4,7 +4,7 @@ import {
   listOwnerProducts, getOwnerProduct, createProduct, updateProduct, setProductActive, styles, sizes
 } from '../data/products.js';
 
-import { readProductForm, savePhotos, discardUploads } from './productPhotos.js';
+import { readPhotoForm, savePhotos, discardUploads } from './photos.js';
 
 const router = Router();
 const base = '/owner/products';
@@ -40,7 +40,7 @@ router.get('/:id/edit', async (req, res, next) => {
 async function save(req, res, next) {
   const current = req.params.id ? await getOwnerProduct(req.params.id) : null;
   if (req.params.id && !current) return next();
-  const { input, files } = await readProductForm(req);
+  const { input, files } = await readPhotoForm(req);
   let uploaded = [];
   try {
     if (files.length) uploaded = await savePhotos(files);

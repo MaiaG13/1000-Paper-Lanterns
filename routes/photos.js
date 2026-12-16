@@ -2,18 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { InputError } from '../helpers.js';
 
-const directory = 'public/uploads/products';
 const png = Buffer.from('89504e470d0a1a0a', 'hex');
 const jpeg = Buffer.from('ffd8ff', 'hex');
 
-export async function readProductForm(req) {
+export async function readPhotoForm(req) {
   if (!Buffer.isBuffer(req.body)) return { input: req.body ?? {}, files: [] };
   let form;
   try {
     const response = new Response(req.body, { headers: { 'Content-Type': req.get('Content-Type') } });
     form = await response.formData();
   } catch {
-    throw new InputError('Could not read the product form.');
+    throw new InputError('Could not read the form.');
   }
   const files = form.getAll('photos');
   if (files.length > 4) throw new InputError('Choose up to four photos.');
@@ -22,10 +21,13 @@ export async function readProductForm(req) {
 }
 
 export async function discardUploads(paths) {
-  await Promise.allSettled(paths.map(path => unlink(path.slice(1))));
+  const generated = paths.filter(path => /^\/public\/uploads\/(products|reviews)\/[a-f0-9-]{36}\.(jpg|png)$/.test(path));
+  await Promise.allSettled(generated.map(path => unlink(path.slice(1))));
 }
 
-export async function savePhotos(files) {
+export async function savePhotos(files, category = 'products') {
+  if (!['products', 'reviews'].includes(category)) throw new InputError('Invalid photo category.');
+  const directory = 'public/uploads/' + category;
   const paths = [];
   try {
     for (const file of files) {

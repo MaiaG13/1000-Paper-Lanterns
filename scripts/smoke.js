@@ -66,6 +66,19 @@ try {
     cookie = response.headers.get('set-cookie').split(';')[0];
     await page('/orders', /PL-1042/);
     await page('/orders/' + order._id, /pale gold/);
+    const completedPath = '/orders/' + product.reviews[0].orderId;
+    const completed = await (await fetch(base + completedPath, { headers: { cookie } })).text();
+    if (role === 'customer') {
+      assert.match(completed, /Save review/);
+      await page('/products/' + product._id, /Manage your review/);
+    } else {
+      assert.doesNotMatch(completed, /review-editor/);
+      const csrf = completed.match(/name="csrf-token" content="([a-f0-9]+)"/)[1];
+      const denied = await fetch(base + completedPath + '/reviews/' + product.reviews[0]._id + '/delete', {
+        method: 'POST', headers: { cookie, 'X-CSRF-Token': csrf }
+      });
+      assert.equal(denied.status, 403);
+    }
     await checkout(role);
     const admin = await fetch(base + '/owner/products', { headers: { cookie } });
     assert.equal(admin.status, role === 'owner' ? 200 : 403);

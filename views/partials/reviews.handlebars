@@ -1,7 +1,10 @@
 <h2>Reviews ({{reviewCount}})</h2>
-{{#if reviewCount}}<p>Average rating {{averageRating}} / 5</p>{{/if}}
 {{#each reviews}}
-  <article><strong>{{reviewerName}} · {{rating}} / 5</strong><p>{{comment}}</p>
-    {{#each photos}}<img src="{{this}}" alt="Customer photo of the lantern">{{/each}}
+  <article>
+    <h3>{{reviewerName}} · {{rating}} / 5</h3>
+    <p><span class="tag">Verified purchase</span> · {{date}}</p>
+    <p class="review-text">{{comment}}</p>
+    {{#if photos.length}}{{> reviewPhotos}}{{/if}}
+    {{#if mine}}<a href="/orders/{{orderId}}#your-review">Manage your review</a>{{/if}}
   </article>
 {{else}}<p>No reviews yet.</p>{{/each}}
