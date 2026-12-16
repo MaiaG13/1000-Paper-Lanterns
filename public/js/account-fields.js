@@ -24,10 +24,7 @@ function name(raw, field, label, max = 50) {
 
 export function credentials(raw) {
   const email = line(raw, 'email', 'your email', 254).toLowerCase();
-  const parts = email.split('@');
-  if (parts.length !== 2 || !/^[a-z0-9.!#$%&'*+/=?^_{|}~-]{1,64}$/i.test(parts[0]) ||
-      /^\.|\.$|\.\./.test(parts[0]) || !parts[1].includes('.') ||
-      !parts[1].split('.').every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part)))
+  if (!/^(?!.*\.\.)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email))
     throw new FieldError('email', 'Enter a valid email address.');
   const password = raw?.password;
   if (typeof password !== 'string' || !password.trim() || password.includes('\0') ||
@@ -48,7 +45,7 @@ export function registration(raw) {
 }
 
 const states = new Set(('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT ' +
-  'NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI AA AE AP FM MH PW').split(' '));
+  'NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY').split(' '));
 
 export function addressFields(raw) {
   const label = line(raw, 'label', 'an address label', 40);
@@ -56,11 +53,11 @@ export function addressFields(raw) {
   const street = line(raw, 'street', 'a street address', 150);
   const city = line(raw, 'city', 'a city', 80);
   const state = line(raw, 'state', 'a state code', 2).toUpperCase();
-  const zip = line(raw, 'zip', 'a ZIP code', 10);
+  const zip = line(raw, 'zip', 'a ZIP code', 5);
   if (!/[\p{L}\p{N}]/u.test(street)) throw new FieldError('street', 'Enter a street address.');
   if (!/\p{L}/u.test(city)) throw new FieldError('city', 'Enter a city.');
-  if (!states.has(state)) throw new FieldError('state', 'Enter a two-letter US state or territory code.');
-  if (!/^\d{5}(-\d{4})?$/.test(zip)) throw new FieldError('zip', 'Use 12345 or 12345-6789 for the ZIP code.');
+  if (!states.has(state)) throw new FieldError('state', 'Enter a two-letter US state or DC.');
+  if (!/^\d{5}$/.test(zip)) throw new FieldError('zip', 'Use 12345 or 12345-6789 for the ZIP code.');
   if (raw.isDefault !== undefined && ![true, false, 'on'].includes(raw.isDefault))
     throw new FieldError('isDefault', 'Invalid default address selection.');
   return { label, fullName, street, city, state, zip, isDefault: Boolean(raw.isDefault) };

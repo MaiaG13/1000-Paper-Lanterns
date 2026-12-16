@@ -92,7 +92,7 @@
           <label>City <input name="city" autocomplete="shipping address-level2" maxlength="80" value="{{values.city}}"></label>
           <div class="pair">
             <label>State code <input name="state" placeholder="NJ" autocomplete="shipping address-level1" maxlength="2" value="{{values.state}}"></label>
-            <label>ZIP code <input name="zip" autocomplete="shipping postal-code" maxlength="10" value="{{values.zip}}"></label>
+            <label>ZIP code <input name="zip" autocomplete="shipping postal-code" maxlength="5" pattern="[0-9]{5}" title="Enter a five-digit ZIP code" value="{{values.zip}}"></label>
           </div>
           {{#unless edit.owner}}<p class="hint">Used for this order only. To save addresses, visit your <a href="/profile">profile</a>.</p>{{/unless}}
         </div>

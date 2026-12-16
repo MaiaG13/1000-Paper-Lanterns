@@ -11,7 +11,7 @@
     <label>City <input name="city" autocomplete="shipping address-level2" value="{{address.city}}" required maxlength="80"></label>
     <div class="pair">
       <label>State code <input name="state" placeholder="NJ" autocomplete="shipping address-level1" value="{{address.state}}" required minlength="2" maxlength="2"></label>
-      <label>ZIP code <input name="zip" autocomplete="shipping postal-code" value="{{address.zip}}" required maxlength="10" pattern="[0-9]{5}(-[0-9]{4})?" title="12345 or 12345-6789"></label>
+      <label>ZIP code <input name="zip" autocomplete="shipping postal-code" value="{{address.zip}}" required maxlength="5" pattern="[0-9]{5}" title="Enter a five-digit ZIP code"></label>
     </div>
     {{#if currentDefault}}
       <p>This is your default address.</p>

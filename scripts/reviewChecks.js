@@ -37,9 +37,9 @@ export async function checkReviews({ request, customer, published, base, cookie,
   await request(foreign + '/' + review._id + '/delete', 404, {});
   const second = '/orders/' + await makeOrder('PL-R3', { status: 'Completed' }) + '/reviews';
   await request(second + '/' + review._id + '/delete', 409, {});
-  await request(second, 303, { ...form, rating: '2' });
-  assert.equal((await product()).averageRating, 3.5);
-  assert.equal((await product()).reviewCount, 2);
+  await request(second, 409, { ...form, rating: '2' });
+  assert.equal((await product()).averageRating, 5);
+  assert.equal((await product()).reviewCount, 1);
 
   async function upload(bytes) {
     const body = new FormData();
@@ -54,7 +54,7 @@ export async function checkReviews({ request, customer, published, base, cookie,
   const [photo] = (await current()).photos;
   assert.match(photo, /^\/public\/uploads\/reviews\/[a-f0-9-]+\.png$/);
   assert.equal((await current()).comment, '$literal gold');
-  assert.equal((await product()).averageRating, 3);
+  assert.equal((await product()).averageRating, 4);
   assert.ok((await request(publicPath, 200)).includes(photo));
   assert.match(await request(path, 200), /Confirm deletion/);
   await request(edit, 303, form);
@@ -70,9 +70,6 @@ export async function checkReviews({ request, customer, published, base, cookie,
   const [last] = (await current()).photos;
   await request(remove, 303, {});
   await request(last, 404);
-  assert.equal((await product()).averageRating, 2);
-  const remaining = (await product()).reviews[0];
-  await request(second + '/' + remaining._id + '/delete', 303, {});
   assert.equal((await product()).reviewCount, 0);
   assert.equal((await product()).averageRating, 0);
 }

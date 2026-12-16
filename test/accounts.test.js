@@ -28,12 +28,12 @@ test('registration rejects invalid fields, password mismatch and bcrypt truncati
   ]) assert.throws(() => registration({ ...signup, ...fields }), FieldError);
 });
 
-test('addresses retain leading zeros, support ZIP+4 and reject invalid inputs', () => {
+test('addresses retain leading zeros and reject invalid inputs', () => {
   assert.deepEqual(addressFields({ ...address, userId: 'somebody else' }), {
     ...address, state: 'NJ', isDefault: true, label: 'Work'
   });
-  assert.equal(addressFields({ ...address, zip: '07030-1234' }).zip, '07030-1234');
-  for (const fields of [{ state: 'ZZ' }, { city: [] }, { zip: '7030' }, { fullName: null },
+  assert.equal(addressFields({ ...address, zip: '07030' }).zip, '07030');
+  for (const fields of [{ state: 'ZZ' }, { city: [] }, { zip: '7030' }, {zip: '07030-1234'}, { fullName: null },
     { street: '<img>' }, { isDefault: 'false' }, { label: ' ' }])
     assert.throws(() => addressFields({ ...address, ...fields }), FieldError);
 });

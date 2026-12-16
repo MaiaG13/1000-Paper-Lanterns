@@ -307,7 +307,7 @@ export const checkName = (name, varName) => {
 };
 
 export const checkEmail = (email) => {
-    email = checkString(email, "email", {lowercase: true, regex: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/});
+    email = checkString(email, "email", {lowercase: true, regex: /^(?!.*\.\.)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/});
     return email;
 };
 

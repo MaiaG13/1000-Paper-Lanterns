@@ -51,7 +51,7 @@ export async function createReview(user, orderId, input, photos = []) {
     reviewerName: profile.firstName + ' ' + profile.lastName[0] + '.',
     ...validateReview(input), photos, createdAt: now, updatedAt: now
   });
-  await changeReviews({ _id: order.productId, 'reviews.orderId': { $ne: order._id } },
+  await changeReviews({ _id: order.productId, 'reviews.userId': { $ne: order.customerId } },
     { $concatArrays: [{ $literal: [review] }, '$reviews'] });
   return review;
 }
