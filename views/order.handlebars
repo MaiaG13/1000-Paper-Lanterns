@@ -2,4 +2,5 @@
 <p>{{order.quantity}} × {{order.customization.productName}} · {{money order.priceBreakdown.total}}</p>
 <h2>Order history</h2>
 <ol>{{#each order.statusHistory}}<li>{{status}} {{note}}</li>{{/each}}</ol>
+{{#if purchase}}{{> reviewForm}}{{/if}}
 {{> messages}}

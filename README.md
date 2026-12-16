@@ -66,14 +66,14 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Maintain catalog, options and shop settings |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
-| Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | Verified review CRUD, photo uploads and aggregate updates |
+| Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | Maintain order threads, verified reviews and photo storage |
 
 ## Shared conventions
 
 - Register routes in `routes/index.js`. Keep database access in data modules. Import collection handles from `config/database.js`. Embed messages in orders and reviews in products.
 - Import validators from `helpers.js`. checkId returns an ObjectId, checkDate returns UTC midnight, checkPrice returns dollars, checkInteger accepts inclusive bounds, and checkEmail normalizes case. Invalid inputs throw InputError. Validate browser inputs again on the server.
 - Sanitize plain text with sanitizeText and render with escaped Handlebars expressions or textContent. Only the layout inserts rendered body HTML. Never trust role, price or customer ID from a form.
-- Use orderScope for every order read and write. Close threads on Completed, Cancelled or Rejected. Require one review per completed order from its customer. Confirm the course upload library policy before adding photo storage.
+- Use orderScope for every order read and write. Close threads on Completed, Cancelled or Rejected. Require one review per completed order from its customer. Product and review photos use the shared Node upload helper in routes/photos.js.
 - Use views/layouts/main.handlebars and public/css/main.css. Use .grid for responsive columns, .filters for form rows and .button for action links. Label inputs, preserve keyboard navigation and use descriptive image alternatives.
 
 ## Catalog
@@ -114,3 +114,13 @@ Open an order from **My orders** or **Shop orders**. The owner and the customer 
 The navigation shows the total number of unread incoming messages. Each order has its own unread link. With JavaScript enabled, visible tabs check for updates every 15 seconds. **Refresh** checks the open thread immediately. Only incoming messages that enter the visible conversation are marked read. Without JavaScript, sending still works through a regular form, but automatic refresh and read tracking require JavaScript.
 
 To test manually, sign in as the customer and the owner in separate browser profiles. Open PL-1042 as the customer and send a message. Check the owner’s order list for the unread badge, open the conversation and reply. Confirm that PL-1044 is read-only. Run `npm run test:accounts` for the isolated two-session checks.
+
+## Verified product reviews
+
+Sign in as the customer and open **My orders → PL-1044** to edit the sample review. Delete it to try publishing a fresh one. Each completed order supports one review at a time. A customer with two completed purchases of the same product may review both. The order page remains available for editing or deleting a review after the product is archived.
+
+Choose a rating of 1–5 and write a comment of up to 2,000 characters. With JavaScript enabled, attach up to four JPEG or PNG photos of up to 3 MB each. A new set replaces the existing photos. Leave the picker empty to keep them or select **Remove all photos**. Public reviews show the first name, last initial and date. Photos are served as uploaded, so avoid sensitive images or location metadata.
+
+Photos live in `public/uploads/reviews/` and stay out of Git. Keep that directory with its database. Replacement and deletion remove the previous review photos from local storage. The review count and average update with the review in the same MongoDB write.
+
+Run `npm run test:accounts` for eligibility, duplicate submissions, photo replacement, removal and rating checks. Run `node scripts/smoke.js` after seeding to check the owner and customer views.

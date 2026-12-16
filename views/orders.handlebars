@@ -1,4 +1,4 @@
 <h1>{{title}}</h1>
 {{#each orders}}
-  <p><a href="/orders/{{_id}}">{{orderNumber}}</a> · {{status}} · {{money priceBreakdown.total}} <a href="/orders/{{_id}}#messages" class="tag" data-count="{{_id}}" {{#unless unread}}hidden{{/unless}}>{{unread}} unread</a></p>
+  <p><a href="/orders/{{_id}}">{{orderNumber}}</a> · {{status}} · {{money priceBreakdown.total}} <a href="/orders/{{_id}}#messages" class="tag" data-count="{{_id}}" {{#unless unread}}hidden{{/unless}}>{{unread}} unread</a>{{#if reviewable}} · <a href="/orders/{{_id}}#your-review">Review purchase</a>{{/if}}</p>
 {{else}}<p>No orders yet.</p>{{/each}}

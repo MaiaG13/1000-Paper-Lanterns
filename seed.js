@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import bcrypt from 'bcryptjs';
 import { config } from './config/index.js';
 import { users, settings, options, products, orders, closeDatabase } from './config/database.js';
-import { validateReview } from './data/reviews.js';
+import { createReview } from './data/reviews.js';
 import { priceDesign, shopToday } from './data/pricing.js';
 import { sanitizeText } from './helpers.js';
 
@@ -73,10 +73,9 @@ async function seed() {
         text: sanitizeText('Yes, I have that shade.'), sentAt: now, isRead: false }
     ] } } });
   }
-  const review = { _id: new ObjectId(), userId: customer, reviewerName: 'Sam S.', orderId: samples[4]._id,
-    ...validateReview({ rating: 5, comment: 'The pair looked lovely on our table.' }),
-    photos: [], createdAt: now, updatedAt: now };
-  await products.updateOne({ _id: product._id }, { $push: { reviews: review }, $set: { averageRating: 5, reviewCount: 1 } });
+  await createReview({ id: customer.toString(), role: 'customer' }, samples[4]._id, {
+    rating: 5, comment: 'The pair looked lovely on our table.'
+  });
   console.log('Loaded sample data into', config.dbName);
 }
 
