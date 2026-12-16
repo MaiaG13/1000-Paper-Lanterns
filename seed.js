@@ -4,7 +4,8 @@ import { config } from './config/index.js';
 import { users, settings, options, products, orders, closeDatabase } from './config/database.js';
 import { createReview } from './data/reviews.js';
 import { priceDesign, shopToday } from './data/pricing.js';
-import { sanitizeText } from './helpers.js';
+import { styleChoices } from './data/lanternChoices.js';
+import { sizes, sanitizeText } from './helpers.js';
 
 // Local fixtures only. Replace snapshots with calls to checkout and workflow as they land.
 async function seed() {
@@ -27,25 +28,27 @@ async function seed() {
     bulkDiscountTiers: [{ minQuantity: 5, percentOff: 5 }, { minQuantity: 10, percentOff: 10 }], updatedAt: now };
   await settings.insertOne(shop);
   const choices = [
-    ['pattern', 'Spiral Weave', 10], ['color', 'Ivory', 0], ['color', 'Sea Glass', 0],
+    ['color', 'Ivory', 0], ['color', 'Sea Glass', 0],
     ['color', 'Gold', 0], ['lighting', 'Plug-in LEDs', 8], ['addOn', 'Gift Wrap', 6],
-    ['lighting', 'Battery LEDs', 0], ['pattern', 'Classic Weave', 0]
+    ['lighting', 'Battery LEDs', 0]
   ].map(([type, name, price]) => ({ _id: new ObjectId(), type, name, price, description: name,
-    allowedSizes: name === 'Spiral Weave' ? ['Medium', 'Large'] : ['Small', 'Medium', 'Large'],
+    allowedSizes: [...sizes],
     isActive: true, createdAt: now }));
+  choices.push(...styleChoices(now));
   await options.insertMany(choices);
   const catalog = [
     ['Shell', 'Medium', 95, 'A curved paper shell for a softly lit table.'],
-    ['Nightlight', 'Small', 38, 'A compact woven light for a bedside shelf.'],
-    ['Centerpiece', 'Large', 195, 'A wide woven lantern for a gathering.']
+    ['Hanging', 'Small', 38, 'A compact woven light for a bedside shelf.'],
+    ['Flower', 'Large', 195, 'A wide woven lantern for a gathering.']
   ].map(([style, size, basePrice, description]) => ({ _id: new ObjectId(), name: size + ' ' + style,
     style, size, basePrice, description, leadTimeDays: 14, shippingPrice: 12,
     images: ['/public/images/' + style + '.svg'], isActive: true, averageRating: 0,
     reviewCount: 0, reviews: [], createdAt: now }));
   await products.insertMany(catalog);
-  const [pattern, ivory, glass, gold, lighting, wrap] = choices;
+  const [ivory, glass, gold, lighting, wrap] = choices;
+  const pattern = choices.find(option => option.name === 'Shell');
   const [product] = catalog;
-  // Priced by the same code as checkout: the Medium Shell example totals $272 for two.
+  // Priced by the same code as checkout: the Medium Shell example totals $252 for two.
   const { customization, priceBreakdown } = priceDesign(product, choices, shop, {
     patternId: pattern._id, colorIds: [ivory._id, glass._id, gold._id], lightingId: lighting._id,
     addOnIds: [wrap._id], quantity: 2, neededBy: null, giftMessage: '' }, shopToday(now));

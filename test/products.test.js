@@ -23,3 +23,11 @@ test('reject invalid products before saving', () => {
     assert.throws(() => productFields({ ...form, ...invalid }), InputError);
   }
 });
+
+test('catalog accepts the four lantern styles and Extra Large', () => {
+  for (const style of ['Hanging', 'Shell', 'Pointsettia', 'Flower']) {
+    const product = productFields({ ...form, size: 'Extra Large', style });
+    assert.equal(product.size, 'Extra Large');
+    assert.equal(product.style, style);
+  }
+});

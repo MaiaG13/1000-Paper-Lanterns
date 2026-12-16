@@ -18,19 +18,18 @@ body {
   flex-direction: column;
   overflow-wrap: anywhere;
 }
-.masthead, nav, footer, .filters, .actions, .section-heading, .brand {
+.masthead, nav, .filters, .actions, .section-heading, .brand {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
-.masthead, footer, .section-heading { justify-content: space-between }
+.masthead, .section-heading { justify-content: space-between }
 .masthead { padding: 1.25rem 0; border-bottom: 1px solid var(--line) }
 nav { gap: .75rem 1.4rem; font-size: .95rem; font-weight: 600 }
 nav a, .brand { text-decoration: none; color: var(--ink) }
 nav a:hover, summary:hover, a:hover { color: #6d270f; text-decoration: underline }
 main { flex: 1; padding: clamp(1.8rem, 5vw, 4rem) 0 }
-footer { padding: 1.5rem 0; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted) }
 .brand, h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; line-height: 1.1 }
 .brand { font-size: clamp(1.35rem, 4vw, 1.7rem); gap: .55rem; flex-wrap: nowrap }
 .brand img, .notice img { width: 2.5rem; border-radius: 0 }
@@ -119,7 +118,6 @@ details form { padding-bottom: .5rem }
   .identity { margin-bottom: 2rem }
   nav { gap: .7rem 1rem; justify-content: center }
   .masthead { justify-content: center }
-  footer { gap: .25rem }
 }
 @media (max-width: 420px) {
   .pair { grid-template-columns: 1fr; gap: 0 }

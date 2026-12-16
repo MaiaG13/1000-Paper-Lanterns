@@ -1,5 +1,6 @@
 <h1>{{title}}</h1>
 <p>{{order.quantity}} × {{order.customization.productName}} · {{money order.priceBreakdown.total}}</p>
+<p>{{order.customization.size}} · {{order.customization.pattern.name}}{{#if order.customization.remote}} · {{order.customization.remote}}{{/if}}</p>
 <h2>Order history</h2>
 <ol>{{#each order.statusHistory}}<li>{{status}} {{note}}</li>{{/each}}</ol>
 {{#if purchase}}{{> reviewForm}}{{/if}}

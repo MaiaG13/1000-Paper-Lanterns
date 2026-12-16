@@ -9,6 +9,7 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "seed": "node seed.js",
+    "upgrade:choices": "node scripts/upgradeChoices.js",
     "test": "node --test",
     "test:accounts": "node scripts/accounts.js"
   },
