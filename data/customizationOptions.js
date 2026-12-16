@@ -1,9 +1,9 @@
 import { options } from '../config/database.js';
-import { checkString, checkOptionType, checkAllowedSizes, checkPrice, checkId, sanitizeText, InputError } from '../helpers.js';
+import { checkSize, checkOptionType, checkString, checkAllowedSizes, checkPrice, checkId, sanitizeText, InputError } from '../helpers.js';
 
 export function getOptionsForSize(size, type) {
-  const filter = { isActive: true, allowedSizes: checkString(size) };
-  if (type) filter.type = checkString(type);
+  const filter = { isActive: true, allowedSizes: checkSize(size) };
+  if (type) filter.type = checkOptionType(type);
   return options.find(filter).toArray();
 }
 
@@ -30,16 +30,19 @@ export function getOwnerOption(id) {
 
 export async function createOption(input) {
   const result = await options.insertOne({ ...optionFields(input), isActive: true, createdAt: new Date() });
+  if(!result.acknowledged || !result.insertedId){throw new Error('Could not create option');}
   return result.insertedId;
 }
 
 export async function updateOption(id, input) {
   const result = await options.updateOne({ _id: checkId(id) }, { $set: optionFields(input) });
+  if (!result.acknowledged){throw new Error('Could not update option');}
   return result.matchedCount === 1;
 }
 
 export async function setOptionActive(id, isActive) {
   if (typeof isActive !== 'boolean') throw new InputError('Invalid option status.');
   const result = await options.updateOne({ _id: checkId(id) }, { $set: { isActive } });
+  if (!result.acknowledged){throw new Error('Could not update option status');}
   return result.matchedCount === 1;
 }
