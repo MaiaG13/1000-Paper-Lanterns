@@ -1,0 +1,48 @@
+<section id="your-review" aria-labelledby="review-heading">
+  <h2 id="review-heading">{{#if review}}Your review{{else}}Review your lantern{{/if}}</h2>
+  {{#if reviewNotice}}<p role="status" class="tag">{{reviewNotice}}</p>{{/if}}
+  <p>{{order.customization.productName}} · Verified purchase
+    {{#if purchase.active}} · <a href="/products/{{order.productId}}#reviews">View product reviews</a>{{/if}}
+  </p>
+  <p>Reviews and photos are public with your first name and last initial.</p>
+  <form id="review-editor" method="post" action="/orders/{{order._id}}/reviews{{#if review}}/{{review._id}}/edit{{/if}}">
+    {{> csrf}}
+    <p role="alert" tabindex="-1"></p>
+    <fieldset class="choice-group">
+      <legend>Rating out of 5</legend>
+      <div class="review-ratings">
+        {{#each ratings}}
+          <label><input required type="radio" name="rating" value="{{value}}" {{#if checked}}checked{{/if}}>
+            {{value}} <span aria-hidden="true">★</span>
+          </label>
+        {{/each}}
+      </div>
+    </fieldset>
+    <label>Review
+      <textarea name="comment" maxlength="2000" rows="4" required>{{review.comment}}</textarea>
+    </label>
+    {{#if review.photos.length}}
+      {{> reviewPhotos review}}
+      <label class="check"><input type="checkbox" name="removePhotos" value="yes"> Remove all photos</label>
+    {{/if}}
+    <div id="review-upload" hidden>
+      <label>Photos (optional)
+        <input type="file" multiple accept="image/jpeg,image/png" id="review-photos">
+      </label>
+      <p class="hint">Up to four JPEG or PNG photos, 3 MB each. New photos replace the current set.</p>
+    </div>
+    <noscript>Enable JavaScript to add photos.</noscript>
+    <button>{{#if review}}Save review{{else}}Publish review{{/if}}</button>
+  </form>
+  {{#if review}}
+    <details>
+      <summary>Delete review</summary>
+      <form method="post" action="/orders/{{order._id}}/reviews/{{review._id}}/delete">
+        {{> csrf}}
+        <p>Delete your review and its photos? This cannot be undone.</p>
+        <button class="secondary">Confirm deletion</button>
+      </form>
+    </details>
+  {{/if}}
+</section>
+<script type="module" src="/public/js/reviews.js"></script>
