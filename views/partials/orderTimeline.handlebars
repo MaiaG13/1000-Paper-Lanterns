@@ -1,0 +1,12 @@
+<ol class="timeline{{#if compact}} compact{{/if}}" aria-label="Order progress">
+  {{#each steps}}
+    <li class="step-{{state}}" {{#if current}}aria-current="step"{{/if}}>
+      <span class="step-name">{{status}}</span>
+      {{#unless ../compact}}
+        <span class="step-text">{{text}}</span>
+        {{#if date}}<span class="step-date">{{date}}</span>{{/if}}
+      {{/unless}}
+      {{#if ../compact}}<span class="visually-hidden">{{#if current}}(current){{else}}({{state}}){{/if}}</span>{{/if}}
+    </li>
+  {{/each}}
+</ol>

@@ -1,0 +1,158 @@
+<div class="section-heading">
+  <h2 id="status-heading" tabindex="-1">Status <span class="status {{view.statusClass}}">{{view.status}}</span></h2>
+</div>
+<p role="alert" tabindex="-1" id="workflow-error">{{workflowError}}</p>
+{{#if workflowNotice}}<p class="workflow-notice">{{workflowNotice}}</p>{{/if}}
+<p class="status-text">{{view.statusText}}.</p>
+{{> orderTimeline steps=view.steps}}
+
+<dl class="order-facts">
+  {{#if view.placed}}<div><dt>Placed</dt><dd>{{view.placed}}</dd></div>{{/if}}
+  <div><dt>Needed by</dt><dd>{{#if view.neededBy}}{{view.neededBy}}{{#if view.rush}} <span class="tag">Rush</span>{{/if}}{{else}}No date given{{/if}}</dd></div>
+  <div><dt>Estimated completion</dt><dd>{{#if view.estimatedCompletion}}{{view.estimatedCompletion}}{{else}}Set when the shop accepts the order{{/if}}</dd></div>
+  {{#if view.trackingNumber}}<div><dt>Tracking</dt><dd>{{view.carrier}} {{view.trackingNumber}}</dd></div>{{/if}}
+</dl>
+
+{{#if view.actions.any}}
+  <h3 class="actions-heading">{{#if owner}}Next steps{{else}}Your options{{/if}}</h3>
+  <div class="workflow-actions">
+    {{#if view.actions.accept}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/status" data-workflow>
+        {{> csrf}}
+        <input type="hidden" name="status" value="Accepted">
+        <h4>Accept the order</h4>
+        <label>Estimated completion date
+          <input type="date" name="estimatedCompletion" min="{{view.minDate}}" required>
+        </label>
+        <label>Note to the customer (optional)
+          <textarea name="note" rows="2" maxlength="500"></textarea>
+        </label>
+        <button>Accept order</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.start}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/status" data-workflow>
+        {{> csrf}}
+        <input type="hidden" name="status" value="In Production">
+        <h4>Start weaving</h4>
+        <label>Estimated completion date
+          <input type="date" name="estimatedCompletion" min="{{view.minDate}}" value="{{view.estimatedValue}}">
+        </label>
+        <label>Note to the customer (optional)
+          <textarea name="note" rows="2" maxlength="500"></textarea>
+        </label>
+        <button>Start production</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.ship}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/status" data-workflow>
+        {{> csrf}}
+        <input type="hidden" name="status" value="Shipped">
+        <h4>Ship the order</h4>
+        <label>Carrier
+          <input name="carrier" list="carriers" maxlength="40" required autocomplete="off">
+        </label>
+        <label>Tracking number
+          <input name="trackingNumber" maxlength="40" required autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 \-]{3,38}[A-Za-z0-9]">
+        </label>
+        <label>Note to the customer (optional)
+          <textarea name="note" rows="2" maxlength="500"></textarea>
+        </label>
+        <button>Mark shipped</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.complete}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/status" data-workflow>
+        {{> csrf}}
+        <input type="hidden" name="status" value="Completed">
+        <h4>Complete the order</h4>
+        <p>Mark the order completed once the lanterns have been delivered. The conversation becomes read-only and the customer can leave a review.</p>
+        <label>Note to the customer (optional)
+          <textarea name="note" rows="2" maxlength="500"></textarea>
+        </label>
+        <button>Mark completed</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.estimate}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/details" data-workflow>
+        {{> csrf}}
+        <h4>Change the estimate</h4>
+        <label>New estimated completion date
+          <input type="date" name="estimatedCompletion" min="{{view.minDate}}" value="{{view.estimatedValue}}" required>
+        </label>
+        <label>Note to the customer (optional)
+          <textarea name="note" rows="2" maxlength="500"></textarea>
+        </label>
+        <button class="secondary">Update estimate</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.tracking}}
+      <form class="action-card" method="post" action="/orders/{{view.id}}/details" data-workflow>
+        {{> csrf}}
+        <h4>Correct the tracking details</h4>
+        <label>Carrier
+          <input name="carrier" list="carriers" maxlength="40" value="{{view.carrier}}" required autocomplete="off">
+        </label>
+        <label>Tracking number
+          <input name="trackingNumber" maxlength="40" value="{{view.trackingNumber}}" required autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 \-]{3,38}[A-Za-z0-9]">
+        </label>
+        <button class="secondary">Update tracking</button>
+      </form>
+    {{/if}}
+    {{#if view.actions.edit}}
+      <div class="action-card">
+        <h4>{{#if owner}}Change the design or price{{else}}Change your order{{/if}}</h4>
+        <p>{{#if owner}}Apply a change the customer asked for. The order is re-priced, and you can add an adjustment with a reason.{{else}}You can change the design, quantity, date, address and notes until the shop accepts the order. The price is recalculated.{{/if}}</p>
+        <a class="button{{#if owner}} secondary{{/if}}" href="/orders/{{view.id}}/edit">{{#if owner}}Change order{{else}}Edit order{{/if}}</a>
+      </div>
+    {{/if}}
+    {{#if view.actions.reject}}
+      <details class="action-card danger">
+        <summary>Reject the order</summary>
+        <form method="post" action="/orders/{{view.id}}/status" data-workflow>
+          {{> csrf}}
+          <input type="hidden" name="status" value="Rejected">
+          <label>Reason shown to the customer
+            <textarea name="note" rows="3" maxlength="500" required></textarea>
+          </label>
+          <button>Reject order</button>
+        </form>
+      </details>
+    {{/if}}
+    {{#if view.actions.cancel}}
+      <details class="action-card danger">
+        <summary>Cancel the order</summary>
+        <form method="post" action="/orders/{{view.id}}/status" data-workflow>
+          {{> csrf}}
+          <input type="hidden" name="status" value="Cancelled">
+          <p>{{#if owner}}The customer sees your reason. This can’t be undone.{{else}}The shop is told right away. This can’t be undone.{{/if}}</p>
+          <label>{{#if owner}}Reason shown to the customer{{else}}Reason (optional){{/if}}
+            <textarea name="note" rows="3" maxlength="500" {{#if owner}}required{{/if}}></textarea>
+          </label>
+          <button>Confirm cancellation</button>
+        </form>
+      </details>
+    {{/if}}
+    {{#if view.actions.askInMessages}}
+      <p class="hint ask">{{#if view.actions.cancel}}To change the design now that the shop has accepted it, <a href="#messages">ask in messages</a>. The owner applies the change and the new price.{{else}}Production has started, so the order can’t be changed or cancelled here. <a href="#messages">Ask the shop in messages</a>.{{/if}}</p>
+    {{/if}}
+  </div>
+  {{#if owner}}
+    <datalist id="carriers"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option><option value="DHL"></option></datalist>
+  {{/if}}
+{{/if}}
+
+<details class="status-history">
+  <summary>Status history ({{view.history.length}})</summary>
+  <ol>
+    {{#each view.history}}
+      <li>
+        <span class="status {{statusClass}}">{{status}}</span>
+        <span>{{who}}{{#if time}} · <time datetime="{{iso}}">{{time}}</time>{{/if}}</span>
+        {{#if note}}<p>{{note}}</p>{{/if}}
+      </li>
+    {{else}}
+      <li>No changes recorded yet.</li>
+    {{/each}}
+  </ol>
+</details>

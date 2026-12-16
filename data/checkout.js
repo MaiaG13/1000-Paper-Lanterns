@@ -15,7 +15,8 @@ function fail(message, status = 400) {
 }
 
 // A saved address is copied, never referenced, so later profile edits leave the order intact.
-async function shippingAddress(userId, raw) {
+// Also used by order edits in data/orders.js, so edits follow the same address rules.
+export async function shippingAddress(userId, raw) {
   let source;
   if (typeof raw.addressId === 'string' && raw.addressId && raw.addressId !== 'new') {
     try {
@@ -32,7 +33,7 @@ async function shippingAddress(userId, raw) {
   return Object.fromEntries(SHIPPING_FIELDS.map(key => [key, source[key]]));
 }
 
-function notes(value) {
+export function notes(value) {
   if (value === undefined || (typeof value === 'string' && !value.trim())) return '';
   if (typeof value !== 'string' || value.trim().length > 1000)
     throw fail('Notes must be plain text of at most 1000 characters.');

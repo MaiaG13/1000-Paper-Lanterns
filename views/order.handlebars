@@ -1,6 +1,45 @@
-<h1>{{title}}</h1>
-<p>{{order.quantity}} × {{order.customization.productName}} · {{money order.priceBreakdown.total}}</p>
-<h2>Order history</h2>
-<ol>{{#each order.statusHistory}}<li>{{status}} {{note}}</li>{{/each}}</ol>
+<p><a href="/orders">← {{#if owner}}Shop orders{{else}}My orders{{/if}}</a></p>
+<div class="section-heading order-title">
+  <h1>{{title}}</h1>
+  {{#if canReorder}}<a class="button secondary" href="/orders/{{view.id}}/again">Order this design again</a>{{/if}}
+</div>
+{{#if customer}}<p class="muted">For {{customer.name}} · {{customer.email}}</p>{{/if}}
+
+<p id="workflow-live" class="visually-hidden" role="status"></p>
+<section id="workflow" class="workflow" aria-labelledby="status-heading">
+  {{> orderWorkflow}}
+</section>
+
+<div class="order-details">
+  <section aria-labelledby="design-heading">
+    <h2 id="design-heading">Lantern</h2>
+    <p><strong>{{view.quantity}} × {{view.c.productName}}</strong></p>
+    <dl class="order-facts">
+      {{#if view.c.pattern}}<div><dt>Pattern</dt><dd>{{view.c.pattern.name}}</dd></div>{{/if}}
+      {{#if view.colorNames}}<div><dt>Colors</dt><dd>{{view.colorNames}}</dd></div>{{/if}}
+      {{#if view.c.lighting}}<div><dt>Lighting</dt><dd>{{view.c.lighting.name}}</dd></div>{{/if}}
+      {{#if view.addOnNames}}<div><dt>Add-ons</dt><dd>{{view.addOnNames}}</dd></div>{{/if}}
+      {{#if view.c.giftMessage}}<div><dt>Gift message</dt><dd>“{{view.c.giftMessage}}”</dd></div>{{/if}}
+    </dl>
+    {{#if view.notes}}<h3>Notes for the maker</h3><p class="review-text">{{view.notes}}</p>{{/if}}
+  </section>
+  {{#if view.address}}
+    <section aria-labelledby="ship-heading">
+      <h2 id="ship-heading">Ships to</h2>
+      <p>{{view.address.fullName}}<br>{{view.address.street}}<br>{{view.address.city}}, {{view.address.state}} {{view.address.zip}}</p>
+    </section>
+  {{/if}}
+  <section aria-labelledby="order-price-heading">
+    <h2 id="order-price-heading">Price</h2>
+    {{#if view.summary}}
+      {{> priceSummary summary=view.summary}}
+    {{else}}
+      <p>Total {{view.total}}</p>
+    {{/if}}
+    <p class="hint">No payment is taken on this site. The shop arranges payment with you directly.</p>
+  </section>
+</div>
+
 {{#if purchase}}{{> reviewForm}}{{/if}}
 {{> messages}}
+<script type="module" src="/public/js/orders.js"></script>

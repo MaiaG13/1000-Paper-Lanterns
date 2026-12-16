@@ -1,4 +1,81 @@
 <h1>{{title}}</h1>
-{{#each orders}}
-  <p><a href="/orders/{{_id}}">{{orderNumber}}</a> · {{status}} · {{money priceBreakdown.total}} <a href="/orders/{{_id}}#messages" class="tag" data-count="{{_id}}" {{#unless unread}}hidden{{/unless}}>{{unread}} unread</a>{{#if reviewable}} · <a href="/orders/{{_id}}#your-review">Review purchase</a>{{/if}}</p>
-{{else}}<p>No orders yet.</p>{{/each}}
+
+{{#if results.owner}}
+  <section aria-labelledby="queue-heading">
+    <h2 id="queue-heading" class="visually-hidden">Orders by status</h2>
+    <ul class="tiles">
+      {{#each tiles}}
+        <li>
+          <a class="tile" href="{{href}}">
+            <span class="tile-count">{{count}}</span>
+            <span class="status {{statusClass}}">{{status}}</span>
+            <span class="tile-hint">{{hint}}</span>
+          </a>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+{{else}}
+  <div class="dashboard">
+    <section aria-labelledby="active-heading">
+      <h2 id="active-heading">Active orders</h2>
+      {{#each active}}
+        <article class="order-card">
+          <div class="section-heading">
+            <h3><a href="/orders/{{id}}">{{orderNumber}}</a></h3>
+            <span class="status {{statusClass}}">{{status}}</span>
+          </div>
+          <p>{{quantity}} × {{productName}} · {{total}}</p>
+          {{> orderTimeline steps=steps compact=true}}
+          <p class="card-facts">
+            {{#if trackingNumber}}Tracking: {{carrier}} {{trackingNumber}}
+            {{else if estimatedCompletion}}Estimated completion {{estimatedCompletion}}
+            {{else}}Waiting for the shop to review{{/if}}
+          </p>
+          <div class="actions">
+            <a href="/orders/{{id}}" aria-label="View order {{orderNumber}}">View order</a>
+            {{#if editable}}<a href="/orders/{{id}}/edit" aria-label="Edit order {{orderNumber}}">Edit</a>{{/if}}
+            <a href="/orders/{{id}}#messages" class="tag" data-count="{{id}}" {{#unless unread}}hidden{{/unless}}>{{unread}} unread</a>
+          </div>
+        </article>
+      {{else}}
+        <p class="empty">No active orders right now. <a href="/products">Design a lantern</a>.</p>
+      {{/each}}
+    </section>
+    <aside class="address-summary" aria-labelledby="addresses-heading">
+      <h2 id="addresses-heading">Shipping addresses</h2>
+      {{#if addresses.default}}
+        <p><span class="tag">Default</span><br>{{addresses.default.fullName}}<br>{{addresses.default.street}}<br>{{addresses.default.city}}, {{addresses.default.state}} {{addresses.default.zip}}</p>
+        <p>{{addresses.count}} saved {{#if addresses.single}}address{{else}}addresses{{/if}} for checkout.</p>
+      {{else}}
+        <p>Save an address to check out faster.</p>
+      {{/if}}
+      <a href="/profile">Manage addresses</a>
+    </aside>
+  </div>
+{{/if}}
+
+<section aria-labelledby="list-heading">
+  <h2 id="list-heading">{{#if results.owner}}All orders{{else}}Order history{{/if}}</h2>
+  <form class="filters" id="order-filters" action="/orders" method="get" data-default-status="{{#if results.owner}}active{{else}}all{{/if}}">
+    <label>Status
+      <select name="status">
+        {{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}} ({{count}})</option>{{/each}}
+      </select>
+    </label>
+    {{#if results.owner}}
+      <label>Search
+        <input type="search" name="q" maxlength="60" value="{{filters.q}}" placeholder="Order number, customer or lantern">
+      </label>
+    {{/if}}
+    <label>Sort by
+      <select name="sort">
+        {{#each sorts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </label>
+    <div class="actions"><button>Apply filters</button><a href="/orders" id="clear-filters">Reset</a></div>
+  </form>
+  <p id="orders-error" role="alert"></p>
+  <div id="order-results" aria-live="polite">{{> orderResults results}}</div>
+</section>
+<script type="module" src="/public/js/orders.js"></script>

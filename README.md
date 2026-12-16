@@ -19,7 +19,7 @@ Open http://127.0.0.1:3000 and choose **Sign in**. Both sample accounts use the 
 | Customer | customer@example.com |
 | Owner | owner@example.com |
 
-**Seeding clears the five application collections** in the selected database. Use a disposable local database. By default this is `paper_lanterns_dev` at `mongodb://127.0.0.1:27017`. The seed also permits `paper_lanterns_test` and a custom local port. It inserts fixed fixtures for all seven statuses, three threads and one completed-order review. The Medium Shell example totals $272 for two. Replace fixtures with validated data functions when those features land.
+**Seeding clears the five application collections** in the selected database. Use a disposable local database. By default this is `paper_lanterns_dev` at `mongodb://127.0.0.1:27017`. The seed also permits `paper_lanterns_test` and a custom local port. It places seven orders through checkout and moves them through the workflow functions, so every price and status history entry comes from the app's own rules: PL-1040 Pending (edited by the customer), PL-1041 Accepted (changed by the owner with a price adjustment), PL-1042 In Production, PL-1043 Shipped, PL-1044 Completed (with a review), PL-1045 Rejected and PL-1046 Cancelled by the customer. Three of them have message threads. The Medium Shell example totals $272 for two.
 
 Configuration lives in `config/index.js`. Export environment variables in your shell to override `MONGO_URL`, `DB_NAME`, `PORT` or `SESSION_SECRET`. The default secret is random per launch. Sessions use development-only memory storage. Keep credentials out of Git.
 
@@ -65,7 +65,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
 | Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Maintain catalog, options and shop settings |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
-| Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
+| Workflow | Status rules, owner and customer dashboards, tracking, edits re-priced with `calculatePrice`, cancellation and order again | Maintain the workflow rules in `data/orders.js` |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | Maintain order threads, verified reviews and photo storage |
 
 ## Shared conventions
@@ -124,3 +124,24 @@ Choose a rating of 1–5 and write a comment of up to 2,000 characters. With Jav
 Photos live in `public/uploads/reviews/` and stay out of Git. Keep that directory with its database. Replacement and deletion remove the previous review photos from local storage. The review count and average update with the review in the same MongoDB write.
 
 Run `npm run test:accounts` for eligibility, duplicate submissions, photo replacement, removal and rating checks. Run `node scripts/smoke.js` after seeding to check the owner and customer views.
+
+## Order workflow and dashboards
+
+Orders move through **Pending → Accepted → In Production → Shipped → Completed**, or stop at **Rejected** or **Cancelled**. Every change, including edits and corrections, adds an entry to the order’s status history with who made it, when and a note. Completed, Rejected and Cancelled orders are closed: their message threads become read-only.
+
+| From | Shop owner can | Customer can |
+| --- | --- | --- |
+| Pending | Accept (needs an estimated completion date) or reject (needs a reason) | Edit the order (re-priced) or cancel it |
+| Accepted | Start production, change the estimate, change the design or price, or cancel (needs a reason) | Cancel. To change the design, ask in messages |
+| In Production | Mark shipped (needs a carrier and tracking number), change the estimate, or cancel (needs a reason) | Nothing; ask in messages |
+| Shipped | Mark completed or correct the tracking details | Nothing |
+
+- **Customer dashboard** (**My orders**): active orders with a status badge, progress timeline, estimated completion or tracking number and unread messages, the default shipping address with a link to manage addresses, and the full order history filtered by status and sorted without a page reload. Closed orders have **Order again**, which opens the builder with the same design.
+- **Owner dashboard** (**Shop orders**): counts of orders waiting at each step, then every order with the customer’s name. It opens on open orders. Filter by status, search by order number, customer or lantern, and sort by date placed, needed-by date or last update.
+- **Order page**: timeline, dates, tracking, design, shipping address, price breakdown and the actions allowed for the signed-in role. With JavaScript, actions are sent with AJAX and the status section updates in place; without it, the forms post normally. The browser checks required dates, reasons and tracking numbers first, and the server repeats every check.
+- **Edits** reuse the builder page and re-price with `calculatePrice`, so totals always match checkout. A customer can change a Pending order’s design, quantity, date, address and notes. The owner can change an Accepted order’s design and address and add a price adjustment (for example, −10 for a discount) with a reason the customer sees. The total can’t drop below $0.
+- **Access**: every read and write goes through `orderScope`, so customers only ever find their own orders. Another customer’s order ID returns 404, and customer attempts at owner actions return 403. Each write also checks that the status hasn’t changed since the page was loaded, and returns 409 if it has.
+
+To try it, sign in as the owner and open **PL-1040** to accept it, **PL-1042** to ship it, or **PL-1041** to change the design or price. Sign in as the customer to edit or cancel a pending order, or to order **PL-1044** again.
+
+`npm test` covers the status rules, edits and dashboard filters without MongoDB. `npm run test:accounts` adds HTTP checks in `scripts/workflowChecks.js`: dashboards, every transition, edits and adjustments, access checks and CSRF, against a temporary local database.

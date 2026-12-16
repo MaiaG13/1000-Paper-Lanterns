@@ -1,8 +1,12 @@
-<p><a href="/products/{{product._id}}">← {{product.name}}</a></p>
+{{#if edit}}
+  <p><a href="{{edit.back}}">← Order {{edit.orderNumber}}</a></p>
+{{else}}
+  <p><a href="/products/{{product._id}}">← {{product.name}}</a></p>
+{{/if}}
 <h1>{{title}}</h1>
 <p class="muted">{{product.description}} Handwoven to order in about {{product.leadTimeDays}} days.</p>
 
-<form id="builder" class="builder" method="post" action="/builder/{{product._id}}/order"
+<form id="builder" class="builder" method="post" action="{{#if edit}}{{edit.action}}{{else}}/builder/{{product._id}}/order{{/if}}"
       data-quote-url="/builder/{{product._id}}/quote" data-max-colors="{{shop.maxColors}}">
   {{> csrf}}
   <div class="builder-choices">
@@ -65,12 +69,14 @@
             <label>State code <input name="state" placeholder="NJ" autocomplete="shipping address-level1" maxlength="2" value="{{values.state}}"></label>
             <label>ZIP code <input name="zip" autocomplete="shipping postal-code" maxlength="10" value="{{values.zip}}"></label>
           </div>
-          <p class="hint">Used for this order only. To save addresses, visit your <a href="/profile">profile</a>.</p>
+          {{#unless edit.owner}}<p class="hint">Used for this order only. To save addresses, visit your <a href="/profile">profile</a>.</p>{{/unless}}
         </div>
       </fieldset>
-      <label>Notes for the maker (optional)
-        <textarea name="notes" maxlength="1000" rows="3">{{values.notes}}</textarea>
-      </label>
+      {{#unless edit.owner}}
+        <label>Notes for the maker (optional)
+          <textarea name="notes" maxlength="1000" rows="3">{{values.notes}}</textarea>
+        </label>
+      {{/unless}}
     {{/if}}
   </div>
 
@@ -78,7 +84,20 @@
     <h2 id="price-heading">Your price</h2>
     <p class="quote-status" id="quote-status" role="status">{{quoteError}}</p>
     {{> priceSummary}}
-    {{#if canOrder}}
+    {{#if edit}}
+      {{#if edit.owner}}
+        <label>Price adjustment in dollars (optional)
+          <input name="adjustment" inputmode="decimal" maxlength="9" pattern="-?\d+(\.\d{1,2})?" value="{{values.adjustment}}" aria-describedby="adjustment-hint">
+        </label>
+        <p class="hint" id="adjustment-hint">Use a minus sign for a discount, like -10. It’s added to the total above when you save.</p>
+        <label>Reason for the adjustment
+          <input name="adjustmentNote" maxlength="200" value="{{values.adjustmentNote}}">
+        </label>
+      {{/if}}
+      <button>{{edit.submitLabel}}</button>
+      <p class="hint">{{#if edit.owner}}The customer sees the new price and your reason on the order page.{{else}}Saving re-prices your order with today’s prices. The shop hasn’t reviewed it yet.{{/if}}</p>
+      <p><a href="{{edit.back}}">Cancel and go back</a></p>
+    {{else if canOrder}}
       <button>Place order</button>
       <p class="hint">No payment is taken here. The shop reviews your order, confirms a completion date and arranges payment.</p>
     {{else if owner}}
