@@ -267,7 +267,7 @@ export async function editOrder(user, id, raw = {}, { now = new Date() } = {}) {
   const adjustment = owner ? checkAdjustment(raw.adjustment, raw.adjustmentNote) : { adjustment: 0, adjustmentNote: null };
   const priceBreakdown = applyAdjustment(priced.priceBreakdown, adjustment);
   const set = {
-    customization: priced.customization, quantity: priced.design.quantity, neededBy: priced.design.neededBy,
+    customization: priced.customization, productId: priced.product._id, quantity: priced.design.quantity, neededBy: priced.design.neededBy,
     shippingAddress: await shippingAddress(owner ? order.customerId.toString() : user.id, raw),
     priceBreakdown, updatedAt: now
   };
