@@ -38,6 +38,15 @@ try {
   }
   const order = await orders.findOne({ status: 'In Production' });
   await page('/products?q=shell', /Medium Shell/);
+  await page('/products?style=Shell&size=Medium&minPrice=95&maxPrice=95', /value="Shell" selected[\s\S]*1 lantern</);
+  await page('/products?maxPrice=0', /No lanterns match/);
+  await page('/products?sort=asc', /Small Nightlight[\s\S]*Medium Shell[\s\S]*Large Centerpiece/);
+  await page('/products?sort=desc', /Large Centerpiece[\s\S]*Medium Shell[\s\S]*Small Nightlight/);
+  const fragment = await fetch(base + '/products?q=bedside', { headers: { 'X-Catalog-Results': '1' } });
+  const cards = await fragment.text();
+  assert.match(cards, /Small Nightlight/);
+  assert.doesNotMatch(cards, /<html|Medium Shell/);
+  assert.equal((await fetch(base + '/products?minPrice=5&maxPrice=1')).status, 400);
   await page('/products/' + product._id, /Sam S\./);
   await page('/builder/' + product._id, /Spiral Weave/);
   for (const role of ['customer', 'owner']) {
