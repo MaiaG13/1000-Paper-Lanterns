@@ -7,7 +7,7 @@
 <p class="muted">{{product.description}} Handwoven to order in about {{product.leadTimeDays}} days.</p>
 
 <form id="builder" class="builder" method="post" action="{{#if edit}}{{edit.action}}{{else}}/builder/{{product._id}}/order{{/if}}"
-      data-quote-url="/builder/{{product._id}}/quote" data-max-colors="{{shop.maxColors}}">
+      data-quote-url="/builder/{{product._id}}/quote">
   {{> csrf}}
   <div class="builder-choices">
     <p role="alert" tabindex="-1" id="builder-error">{{error}}</p>

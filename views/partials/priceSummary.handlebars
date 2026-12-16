@@ -3,7 +3,9 @@
   <tbody>
     <tr><th scope="row">Lantern</th><td data-money="basePrice">{{money summary.basePrice}}</td></tr>
     <tr><th scope="row">Style, lighting and add-ons</th><td data-money="optionsTotal">{{money summary.optionsTotal}}</td></tr>
-    <tr><th scope="row">Extra colors</th><td data-money="colorCharge">{{money summary.colorCharge}}</td></tr>
+    {{#if summary.colorCharge}}
+      <tr><th scope="row">Extra colors</th><td data-money="colorCharge">{{money summary.colorCharge}}</td></tr>
+    {{/if}}
     <tr class="subtotal-row"><th scope="row">Price per lantern</th><td data-money="unitPrice">{{money summary.unitPrice}}</td></tr>
     <tr><th scope="row">Subtotal for <span data-value="quantity">{{summary.quantity}}</span></th><td data-money="subtotal">{{money summary.subtotal}}</td></tr>
     <tr data-row="showBulk" {{#unless summary.showBulk}}hidden{{/unless}}>

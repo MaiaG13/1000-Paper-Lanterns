@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb';
-import { options } from '../config/database.js';
-import { getProduct } from './products.js';
+import { options, products } from '../config/database.js';
+import { getProduct, getProductForSize } from './products.js';
 import { getSettings, MAX_QUANTITY } from './shopSettings.js';
 import { checkSize, checkDate, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
@@ -75,10 +75,9 @@ export function normalizeDesign(raw = {}) {
   const remote = raw.remote === undefined ? 'No remote' : raw.remote;
   if (!['Remote', 'No remote'].includes(remote)) throw fail('Choose Remote or No remote.');
   return {
+    patternId: pickId(raw.patternId, 'Choose a style.'),
     size: raw.size === undefined ? undefined : checkSize(raw.size),
     remote,
-    patternId: pickId(raw.patternId, 'Choose a style.'),
-    colorIds: idList(raw.colorIds, 'Choose valid colors.', 20),
     lightingId: pickId(raw.lightingId, 'Choose battery or plug-in lighting.'),
     addOnIds: idList(raw.addOnIds, 'Choose valid add-ons.', 20),
     quantity,
@@ -109,19 +108,15 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
 
   const pattern = choose(design.patternId, 'pattern');
   const lighting = choose(design.lightingId, 'lighting');
-  const colors = design.colorIds.map(id => choose(id, 'color'));
   const addOns = design.addOnIds.map(id => choose(id, 'addOn'));
-  if (!colors.length) throw fail('Choose at least one color.');
-  if (colors.length > shop.maxColors) throw fail('Choose up to ' + shop.maxColors + ' colors.');
 
   const daysUntil = design.neededBy ? Math.round((design.neededBy - today) / DAY) : null;
   if (daysUntil !== null && daysUntil < 1) throw fail('Choose a needed-by date after today.');
   const rush = daysUntil !== null && daysUntil < product.leadTimeDays;
 
   const basePrice = cents(product.basePrice);
-  const optionsTotal = [pattern, lighting, ...colors, ...addOns].reduce((sum, o) => sum + cents(o.price), 0);
-  const colorCharge = (colors.length - 1) * cents(shop.extraColorPrice);
-  const unitPrice = basePrice + optionsTotal + colorCharge;
+  const optionsTotal = [lighting, ...addOns].reduce((sum, o) => sum + cents(o.price), 0);
+  const unitPrice = basePrice + optionsTotal;
   const subtotal = unitPrice * design.quantity;
   const tier = [...(shop.bulkDiscountTiers ?? [])]
     .filter(t => design.quantity >= t.minQuantity)
@@ -134,13 +129,18 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
 
   return {
     customization: {
-      productName: product.name, style: pattern.name, size,
+      productName: product.name, 
+      style: product.style, 
+      pattern: snapshot(pattern),
+      size,
       remote: design.remote ?? 'No remote',
-      pattern: snapshot(pattern), colors: colors.map(snapshot), lighting: snapshot(lighting),
-      addOns: addOns.map(snapshot), giftMessage: design.giftMessage
+      lighting: snapshot(lighting),
+      addOns: addOns.map(snapshot),
+      giftMessage: design.giftMessage,
+      colors: []
     },
     priceBreakdown: {
-      basePrice: dollars(basePrice), optionsTotal: dollars(optionsTotal), colorCharge: dollars(colorCharge),
+      basePrice: dollars(basePrice), optionsTotal: dollars(optionsTotal), colorCharge: 0,
       unitPrice: dollars(unitPrice), subtotal: dollars(subtotal), bulkDiscount: dollars(bulkDiscount),
       rushFee: dollars(rushFee), shipping: dollars(shipping), adjustment: 0, adjustmentNote: null,
       total: dollars(total)
@@ -155,12 +155,17 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
 
 /** Loads the product, the chosen options and the shop settings, then prices the design. */
 export async function calculatePrice(productId, raw, { now = new Date() } = {}) {
-  const product = await getProduct(productId);
-  if (!product) throw fail('That lantern is no longer available.', 404);
+  const temp = await getProduct(productId);
+  if (!temp) throw fail('That lantern is no longer available.', 404);
   const design = normalizeDesign(raw);
-  const ids = [design.patternId, design.lightingId, ...design.colorIds, ...design.addOnIds];
+  const size = design.size === undefined ? temp.size : design.size;
+  const ids = [design.patternId, design.lightingId, ...design.addOnIds];
   const [optionDocs, shop] = await Promise.all([options.find({ _id: { $in: ids } }).toArray(), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
+  const pattern = optionDocs.find(option => option._id.equals(design.patternId));
+  if(!pattern || !pattern.isActive || pattern.type !== 'pattern') throw fail('Choose an available style.', 400);
+  const product = pattern.name === temp.style && size === temp.size? temp: await getProductForSize(pattern.name, size);
+  if(!product) throw fail('That style is unavailable in the selected size.', 400);
   return { product, design, ...priceDesign(product, optionDocs, shop, design, shopToday(now)) };
 }
 
@@ -169,12 +174,25 @@ export async function calculatePrice(productId, raw, { now = new Date() } = {}) 
  * Options the size can't use are shown disabled with the reason instead of being hidden.
  */
 export async function getBuilderOptions(size) {
-  const active = await options.find({ isActive: true }).sort({ price: 1, name: 1 }).toArray();
+  const activeOptions = await options.find({ isActive: true }).sort({ price: 1, name: 1 }).toArray();
+  const activeProducts = await products.find({ isActive: true }, { projection: { style: 1, size: 1 } }).toArray();
   const groups = { pattern: [], color: [], lighting: [], addOn: [] };
-  for (const option of active) {
+  for (const option of activeOptions) {
     if (!groups[option.type]) continue;
-    const available = option.allowedSizes?.includes(size) ?? false;
-    groups[option.type].push({ ...option, available });
+    let allowedSizes = option.allowedSizes ?? [];
+    if (option.type === 'pattern')
+    {
+      allowedSizes = allowedSizes.filter(optionSize =>
+        activeProducts.some(product =>
+          product.style === option.name && product.size === optionSize
+        )
+      );
+    }
+    groups[option.type].push({
+      ...option,
+      allowedSizes,
+      available: allowedSizes.includes(size)
+    });
   }
   return groups;
 }

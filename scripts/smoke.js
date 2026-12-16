@@ -13,9 +13,9 @@ try {
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), expected);
   }
-  const product = await products.findOne({ style: 'Shell' });
+  const product = await products.findOne({ style: 'Shell', size: 'Medium', isActive: true });
   const ids = Object.fromEntries((await options.find().toArray()).map(o => [o.name, o._id.toString()]));
-  const design = { size: 'Extra Large', patternId: ids['Shell'], colorIds: [ids.Ivory, ids['Sea Glass'], ids.Gold],
+  const design = { size: 'Extra Large', patternId: ids.Shell, 
     lightingId: ids['Plug-in LEDs'], addOnIds: [ids['Gift Wrap']], quantity: '2' };
 
   // Builder: a live quote, then a real order for customers; owners are refused.
@@ -26,16 +26,15 @@ try {
     const quote = await fetch(base + '/builder/' + product._id + '/quote', { method: 'POST',
       headers: { cookie, 'X-CSRF-Token': token, Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(design) });
-    assert.equal((await quote.json()).summary.total, 252, 'quote total');
+    assert.equal((await quote.json()).summary.total, 546, 'quote total');
     const form = new URLSearchParams({ _csrf: token, patternId: design.patternId, size: design.size, remote: 'Remote', lightingId: design.lightingId,
       quantity: '2', addressId: html.match(/name="addressId" value="([a-f0-9]{24})"/)?.[1] ?? 'new' });
-    for (const id of design.colorIds) form.append('colorIds', id);
     form.append('addOnIds', design.addOnIds[0]);
     const placed = await fetch(base + '/builder/' + product._id + '/order', { method: 'POST',
       redirect: 'manual', headers: { cookie }, body: form });
     if (role === 'owner') return assert.equal(placed.status, 403, 'owner order');
     assert.equal(placed.status, 303, 'order placed');
-    await page(placed.headers.get('location'), /PL-\d{5}[\s\S]*Extra Large · Shell · Remote[\s\S]*\$252\.00/);
+    await page(placed.headers.get('location'), /PL-\d{5}[\s\S]*Extra Large · Shell · Remote[\s\S]*\$546\.00/);
   }
   for (const listing of await products.find({ isActive: true }).toArray()) {
     const view = await (await fetch(base + '/builder/' + listing._id)).text();
@@ -51,7 +50,7 @@ try {
   await page('/products?maxPrice=0', /No lanterns match/);
   await page('/products?sort=asc', /Small Hanging[\s\S]*Medium Shell[\s\S]*Large Flower/);
   await page('/products?sort=desc', /Large Flower[\s\S]*Medium Shell[\s\S]*Small Hanging/);
-  const fragment = await fetch(base + '/products?q=bedside', { headers: { 'X-Catalog-Results': '1' } });
+  const fragment = await fetch(base + '/products?q=Small%20Hanging', { headers: { 'X-Catalog-Results': '1' } });
   const cards = await fragment.text();
   assert.match(cards, /Small Hanging/);
   assert.doesNotMatch(cards, /<html|Medium Shell/);
@@ -77,7 +76,7 @@ try {
     assert.equal(response.status, 302);
     cookie = response.headers.get('set-cookie').split(';')[0];
     await page('/orders', /PL-1042/);
-    await page('/orders/' + order._id, /pale gold/);
+    await page('/orders/' + order._id, /Can you include the remote\?/);
     const completedPath = '/orders/' + product.reviews[0].orderId;
     const completed = await (await fetch(base + completedPath, { headers: { cookie } })).text();
     if (role === 'customer') {

@@ -206,16 +206,16 @@ function memoryCollection(collection, docs) {
 }
 
 const option = (type, name, price) => ({ _id: new ObjectId(), type, name, price, isActive: true, allowedSizes: ['Medium'] });
-const choices = [option('pattern', 'Spiral Weave', 10), option('color', 'Ivory', 0), option('color', 'Gold', 0),
+const choices = [option('pattern', 'Shell', 0), option('lighting', 'Plug-in LEDs', 10), option('addOn', 'Gift Wrap', 6),
   option('lighting', 'Plug-in LEDs', 8), option('addOn', 'Gift Wrap', 6)];
-const [spiral, ivory, gold, plugIn, wrap] = choices.map(o => o._id.toString());
+const [shellPatternId, plugIn, wrap] = choices.map(o => o._id.toString());
 const shell = { _id: new ObjectId(), name: 'Medium Shell', style: 'Shell', size: 'Medium', basePrice: 95,
   leadTimeDays: 14, shippingPrice: 12, isActive: true };
 memoryCollection(products, [shell]);
 memoryCollection(settings, [{ maxColors: 4, extraColorPrice: 2.5, rushFeePercent: 20, bulkDiscountTiers: [{ minQuantity: 5, percentOff: 5 }] }]);
 options.find = filter => ({ toArray: async () => choices.filter(o => filter._id.$in.some(id => same(id, o._id))) });
 const address = { fullName: 'Sam Sample', street: '1 Example Way', city: 'Hoboken', state: 'NJ', zip: '07030' };
-const design = { patternId: spiral, colorIds: [ivory, gold], lightingId: plugIn, addOnIds: [wrap], quantity: '2', ...address, addressId: 'new' };
+const design = { patternId: shellPatternId, lightingId: plugIn, addOnIds: [wrap], quantity: '2', ...address, addressId: 'new' };
 
 async function placed(status = 'Pending') {
   const priced = await calculatePrice(shell._id, design);
@@ -255,7 +255,7 @@ test('customers only reach their own orders, and stale writes are refused', asyn
 
 test('editing a pending order re-prices it with calculatePrice', async () => {
   const doc = await placed();
-  const changed = { ...design, colorIds: [ivory], quantity: '5', notes: ' Nursery <b>please</b> ' };
+  const changed = { ...design, quantity: '5', notes: ' Nursery <b>please</b> ' };
   const edited = await editOrder(customer, doc._id.toString(), changed);
   const expected = await calculatePrice(shell._id, changed);
   assert.deepEqual(edited.priceBreakdown, expected.priceBreakdown);
@@ -289,7 +289,7 @@ test('the owner re-prices an accepted order with an adjustment and keeps the cus
 test('an order design round-trips into the builder form', async () => {
   const doc = await placed();
   const fields = designFields(doc);
-  assert.deepEqual(fields, { size: 'Medium', remote: 'No remote', patternId: spiral, lightingId: plugIn, colorIds: [ivory, gold], addOnIds: [wrap],
+  assert.deepEqual(fields, { size: 'Medium', remote: 'No remote', patternId: shellPatternId, lightingId: plugIn, colorIds: [], addOnIds: [wrap],
     quantity: '2', neededBy: '', giftMessage: '', notes: '' });
   assert.deepEqual((await calculatePrice(shell._id, fields)).priceBreakdown, doc.priceBreakdown);
 });

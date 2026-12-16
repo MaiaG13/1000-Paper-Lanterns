@@ -1,8 +1,8 @@
 # 1000 Paper Lanterns
 
-We built this site for our CS 546 Web Programming final project at Stevens. Say you’re ordering a dozen paper lanterns for a wedding. You want to know how much it’ll cost to add a third color, whether you qualify for a bulk discount and if you’ll have to pay a rush fee. We wanted you to be able to figure that out before placing the order.
+We built this site for our CS 546 Web Programming final project at Stevens. Say you’re ordering a dozen paper lanterns for a wedding. You want to know how much plug-in lighting will add to the price, whether you qualify for a bulk discount and if you’ll have to pay a rush fee. We wanted you to be able to figure that out before placing the order.
 
-Customers can try different designs, see the price change as they go, and place an order. If they have a question about a specific order, they can message the owner right on that order’s page. The owner can also update the catalog and change how much the shop charges for things like extra colors and rush orders.
+Customers can try different designs, see the price change as they go, and place an order. If they have a question about a specific order, they can message the owner right on that order’s page. The owner can also update the catalog and change how much the shop charges for things like lighting upgrades and rush orders.
 
 We used Node.js, Express, Handlebars, MongoDB and vanilla JavaScript. The app saves orders in MongoDB. We left payment processing out of the project.
 
@@ -35,20 +35,19 @@ You can also create your own customer account. I’d start with the sample custo
 
 Open **Medium Shell** in the catalog and click **Customize this lantern**. You can try the builder before signing in. You’ll need a customer account to place the order.
 
-The size on the listing is the starting selection. You can pick Small, Medium, Large or Extra Large for any lantern. The base price stays the same, but some options may be unavailable for the size you pick. The four styles are Hanging, Shell, Pointsettia and Flower. Adding a remote is free.
+The listing you open sets the builder's initial style and size. When you choose a different combination, the builder uses the price of the matching catalog listing. Available sizes vary by style. The four styles are Hanging, Shell, Pointsettia and Flower. Adding a remote is free.
 
-Here’s one way to check the math with a freshly seeded database. Keep the Shell style, select Ivory, Sea Glass and Gold, then choose Plug-in LEDs and Gift Wrap. Set the quantity to 2 and leave the needed-by date blank.
+Here’s one way to check the math with a freshly seeded database. Keep the Shell style, then choose Plug-in LEDs and Gift Wrap. Set the quantity to 2 and leave the needed-by date blank.
 
 | Item | Cost |
 | --- | ---: |
 | Medium Shell | $95 |
-| Two extra colors at $2.50 each | $5 |
-| Plug-in LEDs | $8 |
+| Plug-in LEDs | $10 |
 | Gift wrap | $6 |
-| **Each lantern** | **$114** |
-| Two lanterns | $228 |
+| **Each lantern** | **$111** |
+| Two lanterns | $222 |
 | Shipping at $12 each | $24 |
-| **Order total** | **$252** |
+| **Order total** | **$246** |
 
 Try changing the quantity to 5 and then 10. The discount goes from 5% to 10%. Only the highest qualifying discount applies. If you need the lanterns sooner than the listed production time, the shop adds a rush fee from the original subtotal.
 
@@ -56,7 +55,7 @@ At checkout, you can use a saved address or enter one just for that order. The s
 
 ### Track and manage orders
 
-Orders move through Pending, Accepted, In Production, Shipped -+nd Completed, or stop at Rejected or Cancelled. Every change is saved to the order’s status history with who made it, when and a note.
+Orders move through Pending, Accepted, In Production, Shipped and Completed, or stop at Rejected or Cancelled. Every change is saved to the order’s status history with who made it, when and a note.
 
 As the sample customer, open **My orders**. Your active orders show their progress, estimated completion date or tracking number, and any unread messages. Below them, you can filter your order history by status and sort it without reloading the page.
 
@@ -91,8 +90,8 @@ Each completed order allows one review from the customer who placed it. You can 
 ### Make changes as the owner
 
 - **Products** is where you add or edit listings, set shipping costs and production times, and upload photos. Archiving a product hides it from the catalog and keeps its reviews and past orders. You can restore it later.
-- **Options** lets you change styles, colors, lighting and add-ons. You can set a price and choose which sizes each option works with.
-- **Settings** is where you set the color limit, the charge for each color after the first, the rush fee and the bulk discounts.
+- **Options** lets you change styles, lighting and add-ons. You can set a price and choose which sizes each option works with.
+- **Settings** is where you set the charge for the rush fee and the bulk discounts.
 
 Product listings and reviews each support up to four JPEG or PNG photos, 3 MB per photo. Uploads are public and stored locally in `public/uploads/`. Git ignores that folder, so copying the database alone won’t transfer the photos.
 

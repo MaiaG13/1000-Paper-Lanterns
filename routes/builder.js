@@ -18,7 +18,6 @@ const money = value => '$' + value.toFixed(2);
 
 const GROUPS = [
   { key: 'pattern', legend: 'Style', input: 'radio', name: 'patternId', hint: 'Choose one lantern style.' },
-  { key: 'color', legend: 'Straw colors', input: 'checkbox', name: 'colorIds' },
   { key: 'lighting', legend: 'Lighting', input: 'radio', name: 'lightingId', hint: 'Choose one.' },
   { key: 'addOn', legend: 'Add-ons', input: 'checkbox', name: 'addOnIds', hint: 'Optional extras.' }
 ];
@@ -29,19 +28,16 @@ function currentSelection(groups, raw, product) {
   if (!raw) {
     const matching = groups.pattern.find(o => o.available && o.name === product.style);
     return { patternId: matching?._id.toString() ?? first('pattern'), lightingId: first('lighting'),
-      colorIds: [first('color')].filter(Boolean), addOnIds: [] };
+      addOnIds: [] };
   }
   return { patternId: text(raw.patternId), lightingId: text(raw.lightingId),
-    colorIds: list(raw.colorIds).map(String), addOnIds: list(raw.addOnIds).map(String) };
+  addOnIds: list(raw.addOnIds).map(String) };
 }
 
-function groupsForView(groups, selection, size, shop) {
-  const chosen = new Set([selection.patternId, selection.lightingId, ...selection.colorIds, ...selection.addOnIds]);
+function groupsForView(groups, selection, size) {
+  const chosen = new Set([selection.patternId, selection.lightingId, ...selection.addOnIds]);
   return GROUPS.map(group => ({
     ...group,
-    hint: group.key === 'color'
-      ? 'Choose 1 to ' + shop.maxColors + '. Each color after the first adds ' + money(shop.extraColorPrice) + '.'
-      : group.hint,
     choices: groups[group.key].map(option => ({
       id: option._id.toString(), name: option.name, description: option.description !== option.name ? option.description : null,
       allowedSizes: option.allowedSizes.join("|"), available: option.available,
@@ -111,7 +107,7 @@ export async function renderBuilder(req, res, product, raw = null, error = '', e
     title: edit?.title ?? 'Design your ' + product.name, product, shop, summary, quoteError, error, values, edit,
     withRemote: raw?.remote === 'Remote',
     sizes: sizes.map(value => ({ value, selected: value === size })),
-    groups: groupsForView(groups, selection, size, shop), tiers: tierText(shop),
+    groups: groupsForView(groups, selection, size), tiers: tierText(shop),
     minDate: isoDate(new Date(shopToday().getTime() + 86400000)), maxQuantity: MAX_QUANTITY,
     canOrder: user?.role === 'customer' || Boolean(edit), addresses, newAddress
   });

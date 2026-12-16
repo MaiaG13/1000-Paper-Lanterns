@@ -1,16 +1,14 @@
 import { addressFields, FieldError } from './account-fields.js';
 
-// Custom order builder: live price quotes, the color limit, and the checkout address form.
+// Custom order builder: live price quotes, and the checkout address form.
 // The server re-prices everything when the order is placed, so the browser never sends a price.
 const form = document.querySelector('#builder');
 const token = document.querySelector('meta[name="csrf-token"]').content;
 const alertBox = form.querySelector('#builder-error');
 const status = form.querySelector('#quote-status');
 const table = form.querySelector('#price-summary');
-const maxColors = Number(form.dataset.maxColors);
-const colorBoxes = [...form.querySelectorAll('input[name="colorIds"]')];
 const newAddress = form.querySelector('#new-address');
-const pricedFields = new Set(['size', 'patternId', 'remote', 'colorIds', 'lightingId', 'addOnIds', 'quantity', 'neededBy', 'giftMessage']);
+const pricedFields = new Set(['size', 'patternId', 'remote', 'lightingId', 'addOnIds', 'quantity', 'neededBy', 'giftMessage']);
 const money = value => '$' + value.toFixed(2);
 
 function design() {
@@ -19,7 +17,7 @@ function design() {
     size: data.get('size'),
     remote: data.get('remote'),
     patternId: data.get('patternId') ?? '', lightingId: data.get('lightingId') ?? '',
-    colorIds: data.getAll('colorIds'), addOnIds: data.getAll('addOnIds'),
+    addOnIds: data.getAll('addOnIds'),
     quantity: data.get('quantity') ?? '', neededBy: data.get('neededBy') ?? '',
     giftMessage: data.get('giftMessage') ?? ''
   };
@@ -30,18 +28,9 @@ function problem(current) {
   if (!current.size) return 'Choose a size.';
   if (!current.patternId) return 'Choose a style.';
   if (!current.lightingId) return 'Choose battery or plug-in lighting.';
-  if (!current.colorIds.length) return 'Choose at least one color.';
   if (!/^\d+$/.test(current.quantity) || +current.quantity < 1 || +current.quantity > 100)
     return 'Quantity must be a whole number from 1 to 100.';
   return '';
-}
-
-// Once the limit is reached, unchecked colors are disabled until one is unchecked.
-function limitColors() {
-  const count = colorBoxes.filter(box => box.checked).length;
-  for (const box of colorBoxes) {
-    if (!box.hasAttribute('data-unavailable')) box.disabled = !box.checked && count >= maxColors;
-  }
 }
 
 function syncSize() {
@@ -62,7 +51,6 @@ function syncSize() {
   }
   form.querySelector('#size-notice').textContent = removed.length
     ? 'Removed choices unavailable in ' + size + ': ' + removed.join(', ') + '.' : '';
-  limitColors();
 }
 
 function showSummary(summary) {
@@ -125,7 +113,6 @@ function syncAddress() {
 form.addEventListener('change', event => {
   const name = event.target.name;
   if (name === 'size') syncSize();
-  if (name === 'colorIds') limitColors();
   if (name === 'addressId') syncAddress();
   if (pricedFields.has(name)) schedule(0);
 });
