@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { ObjectId } from 'mongodb';
 import { users } from '../config/database.js';
-import { checkEmail, checkId, sanitizeText, InputError } from '../helpers.js';
+import * as helper from '../helpers.js';
 import { credentials, registration, addressFields } from '../public/js/account-fields.js';
 
 function sessionUser(account) {
