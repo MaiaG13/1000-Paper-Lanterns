@@ -469,8 +469,8 @@ export const checkReview = (review) => {
             arrayOptions: { allowEmpty: true },
             stringOptions: { regex: /^\/public\/uploads\/reviews\/[a-z0-9_-]+\.(?:svg|png|jpe?g|webp)$/i }
         }),
-        createdAt: checkDate(review.createdAt, "review createdAt"),
-        updatedAt: checkDate(review.updatedAt, "review updatedAt")
+        createdAt: validateDate(review.createdAt, "review createdAt"),
+        updatedAt: validateDate(review.updatedAt, "review updatedAt")
     };
 };
 
@@ -604,8 +604,8 @@ export const checkPriceBreakdown = (priceBreakdown) => {
         rushFee: checkPrice(priceBreakdown.rushFee, "priceBreakdown rush fee"),
         shipping: checkPrice(priceBreakdown.shipping, "priceBreakdown shipping"),
         adjustment: checkPrice(priceBreakdown.adjustment, "priceBreakdown adjustment", {allowNegative: true}),
-        adjustmentNote: checkString(breakdown.adjustmentNote, "priceBreakdown adjustment note", {allowNull: true}),
-        total: checkPrice(breakdown.total, "priceBreakdown total")
+        adjustmentNote: checkString(priceBreakdown.adjustmentNote, "priceBreakdown adjustment note", {allowNull: true}),
+        total: checkPrice(priceBreakdown.total, "priceBreakdown total")
     }
 };
 
@@ -619,8 +619,8 @@ export const checkStatusHistoryEntry = (entry) => {
         "timestamp"
     ];
     entry = checkObject(entry, "Status history entry", {
-        requiredKeys: keys,
-        allowedKeys: keys
+        requiredKeys: statusHistoryEntryKeys,
+        allowedKeys: statusHistoryEntryKeys
     });
     const requiresReason = ["Rejected", "Cancelled"].includes(checkOrderStatus(entry.status));
 
@@ -634,15 +634,15 @@ export const checkStatusHistoryEntry = (entry) => {
             : checkObjectId(entry.changedBy, "Changed by"),
         changedByRole: checkRole(entry.changedByRole),
         note: checkString(entry.note, "Status note", {allowNull: !requiresReason}),
-        timestamp: checkDate(entry.timestamp, "Status timestamp")
+        timestamp: validateDate(entry.timestamp, "Status timestamp")
     };
 };
 
 export const checkMessage = (message) => {
     const messageKeys = ["_id", "senderId", "senderRole", "text", "sentAt", "isRead"];
      message = checkObject(message, "Message", {
-        requiredKeys: keys,
-        allowedKeys: keys
+        requiredKeys: messageKeys,
+        allowedKeys: messageKeys
     });
 
     return {
@@ -654,7 +654,7 @@ export const checkMessage = (message) => {
             : checkObjectId(message.senderId, "Sender ID"),
         senderRole: checkRole(message.senderRole),
         text: checkString(message.text, "Message text"),
-        sentAt: checkDate(message.sentAt, "Sent at"),
+        sentAt: validateDate(message.sentAt, "Sent at"),
         isRead: checkBoolean(message.isRead, "Is read")
     };
 };
@@ -696,7 +696,6 @@ export const calculateBulkDiscount = (subtotal, quantity, tiers) => {
         if (best === null || tier.minQuantity > best.minQuantity)
         {
             best = tier;
-            break;
         }
     }
     if (best === null)
@@ -707,10 +706,30 @@ export const calculateBulkDiscount = (subtotal, quantity, tiers) => {
 };
 
 export const calculateRushFee = (subtotal, neededBy, leadTimeDays, rushFeePercent) => {
-    if (neededBy === null || neededBy >= leadTimeDays)
+    if (neededBy === null)
     {
         return 0;
     }
+    
+    const dateParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+    }).formatToParts(new Date());
+
+    const year = Number(dateParts.find(part => part.type === "year").value);
+    const month = Number(dateParts.find(part => part.type === "month").value);
+    const day = Number(dateParts.find(part => part.type === "day").value);
+
+    const today = Date.UTC(year, month - 1, day);
+    const daysUntil = Math.round((neededBy.getTime() - today) / 86_400_000);
+
+    if (daysUntil >= leadTimeDays)
+    {
+        return 0;
+    }
+
     return subtotal * rushFeePercent/100;
 };
 
