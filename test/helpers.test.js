@@ -30,3 +30,12 @@ test('threads', () => {
   assert.equal(threadClosed({ status: 'Rejected' }), true);
   assert.equal(unreadCount({ messages: [{ senderRole: 'owner', isRead: false }] }, { role: 'owner' }), 0);
 });
+
+test('model validation options work alongside string form inputs', () => {
+  assert.equal(checkPrice(-2, 'adjustment', { allowNegative: true }), -2);
+  assert.throws(() => checkPrice(-2, 'shipping'));
+  const date = new Date('2026-12-15T00:00:00Z');
+  assert.equal(checkDate(date, 'createdAt'), date);
+  assert.equal(checkDate(null, 'neededBy', { allowNull: true }), null);
+  assert.throws(() => checkDate(new Date(NaN), 'createdAt'));
+});

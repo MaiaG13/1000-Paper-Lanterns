@@ -6,6 +6,8 @@ export class InputError extends Error {
 }
 
 export function checkString(value, field = 'Text', max = 2000) {
+  // Form callers pass a length limit, while model validators pass an options object.
+  if (typeof max === 'object' && max !== null) return validateString(value, field, max);
   if (typeof value !== 'string' || !value.trim() || value.trim().length > max)
     throw new InputError(`${field} must contain 1 to ${max} characters.`);
   return value.trim();
@@ -25,14 +27,16 @@ export function checkInteger(value, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return value;
 }
 
-export function checkPrice(value) {
+export function checkPrice(value, field, options) {
+  if (field !== undefined) return validatePrice(value, field, options);
   const raw = typeof value === 'number' ? String(value) : checkString(value, 'Price');
   if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) > 1e12)
     throw new InputError('Use a nonnegative dollar amount with at most two decimal places.');
   return Number(raw);
 }
 
-export function checkDate(value) {
+export function checkDate(value, field = 'Date', options) {
+  if (value instanceof Date || value === null) return validateDate(value, field, options);
   const day = checkString(value, 'Date', 10);
   const date = new Date(day + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(+date) ||
@@ -48,13 +52,12 @@ export function sanitizeText(value, max = 2000) {
   return checkString(clean.replaceAll('&amp;', '&'), 'Text', max);
 }
 
-import { ObjectId } from 'mongodb';
 
 // ============================================================
 // GENERAL VALIDATION
 // ============================================================
 
-export const checkString = (str, varName, {
+const validateString = (str, varName, {
     allowNull = false,
     allowEmpty = false,
     min = 1,
@@ -169,7 +172,7 @@ export const checkObjectId = (id, varName) => {
     return new ObjectId(id);
 };
 
-export const checkDate = (date, varName, {
+const validateDate = (date, varName, {
     allowNull = false,
     allowPast = true,
     allowFuture = true,
@@ -183,7 +186,7 @@ export const checkDate = (date, varName, {
     {
         throw400Error(varName + " must be provided");
     }
-    if (!(date instanceof Date) || Number.isNaN(value.getTime()))
+    if (!(date instanceof Date) || Number.isNaN(date.getTime()))
     {
         throw400Error(varName + " must be a valid Date");
     }
@@ -424,7 +427,7 @@ export const checkSize = (size) => {
     return checkString(size, "size", {allowedValues: sizes});
 };
 
-export const checkPrice = (price, varName, {
+const validatePrice = (price, varName, {
     allowZero = true,
     allowNegative = false
 } = {}) => {
@@ -767,7 +770,5 @@ export const generateOrderNumber = () => {
 
 export function throw400Error(val)
 {
-    const error = new Error(val);
-    error.status = 400;
-    throw error;
+    throw new InputError(val);
 }
