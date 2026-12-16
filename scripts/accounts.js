@@ -13,6 +13,7 @@ const database = 'paper_lanterns_accounts_' + randomUUID();
 process.env.DB_NAME = database;
 const { checkReviews } = await import('./reviewChecks.js');
 const { checkMessages } = await import('./messageChecks.js');
+const { checkWorkflow } = await import('./workflowChecks.js');
 const { checkOwnerSettings } = await import('./settingsChecks.js');
 const { checkOwnerOptions } = await import('./optionChecks.js');
 const { app } = await import('../app.js');
@@ -171,6 +172,7 @@ try {
   await checkReviews({ request, customer, published, base, cookie, token, png });
   const { checkChoiceUpgrade } = await import('./choiceChecks.js');
   await checkChoiceUpgrade();
+  await checkWorkflow(base, customer, password, published);
   await users.deleteOne({ _id: customer._id });
   await request('/profile', 401);
   await request('/profile', 302);

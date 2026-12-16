@@ -3,11 +3,16 @@ import bcrypt from 'bcryptjs';
 import { config } from './config/index.js';
 import { users, settings, options, products, orders, closeDatabase } from './config/database.js';
 import { createReview } from './data/reviews.js';
-import { priceDesign, shopToday } from './data/pricing.js';
+import { shopToday, isoDate } from './data/pricing.js';
 import { styleChoices } from './data/lanternChoices.js';
-import { sizes, sanitizeText } from './helpers.js';
+import { placeOrder } from './data/checkout.js';
+import { transitionOrder, editOrder } from './data/orders.js';
+import { sendMessage, markRead } from './data/messages.js';
+import { sizes } from './helpers.js';
 
-// Local fixtures only. Replace snapshots with calls to checkout and workflow as they land.
+const DAY = 86400000;
+
+// Local fixtures only. Orders, messages and reviews are created through the app's data functions.
 async function seed() {
   if (!/^paper_lanterns_(dev|test)$/.test(config.dbName) ||
       !/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(config.mongoUrl))
@@ -45,38 +50,74 @@ async function seed() {
     images: ['/public/images/' + style + '.svg'], isActive: true, averageRating: 0,
     reviewCount: 0, reviews: [], createdAt: now }));
   await products.insertMany(catalog);
-  const [ivory, glass, gold, lighting, wrap] = choices;
-  const pattern = choices.find(option => option.name === 'Shell');
-  const [product] = catalog;
-  // Priced by the same code as checkout: the Medium Shell example totals $252 for two.
-  const { customization, priceBreakdown } = priceDesign(product, choices, shop, {
-    patternId: pattern._id, colorIds: [ivory._id, glass._id, gold._id], lightingId: lighting._id,
-    addOnIds: [wrap._id], quantity: 2, neededBy: null, giftMessage: '' }, shopToday(now));
-  const flow = ['Pending', 'Accepted', 'In Production', 'Shipped', 'Completed'];
-  const samples = [...flow, 'Rejected', 'Cancelled'].map((status, i) => {
-    const shipped = i === 3 || i === 4;
-    const history = i < flow.length ? flow.slice(0, i + 1) : ['Pending', status];
-    return {
-      _id: new ObjectId(), orderNumber: 'PL-' + (1040 + i), customerId: customer, productId: product._id,
-      customization, quantity: 2, neededBy: null, notes: '', shippingAddress, priceBreakdown,
-      status, estimatedCompletion: history.includes('Accepted') ? now : null,
-      carrier: shipped ? 'Demo Post' : null, trackingNumber: shipped ? 'TEST-' + i : null,
-      statusHistory: history.map((step, index) => ({ _id: new ObjectId(), status: step,
-        changedBy: index ? owner : customer, changedByRole: index ? 'owner' : 'customer',
-        note: ['Rejected', 'Cancelled'].includes(step) ? 'Materials unavailable' : null, timestamp: now })),
-      messages: [], createdAt: now, updatedAt: now
-    };
-  });
-  await orders.insertMany(samples);
-  for (const order of samples.slice(1, 4)) {
-    await orders.updateOne({ _id: order._id }, { $push: { messages: { $each: [
-      { _id: new ObjectId(), senderId: customer, senderRole: 'customer',
-        text: sanitizeText('Can you use pale gold?'), sentAt: now, isRead: true },
-      { _id: new ObjectId(), senderId: owner, senderRole: 'owner',
-        text: sanitizeText('Yes, I have that shade.'), sentAt: now, isRead: false }
-    ] } } });
+  const [ivory, glass, gold, plugIn, wrap, battery] = choices;
+  const style = name => choices.find(option => option.type === 'pattern' && option.name === name)._id.toString();
+  const [shell, hanging, flower] = catalog;
+  const buyer = { id: customer.toString(), role: 'customer' };
+  const maker = { id: owner.toString(), role: 'owner' };
+  const addressId = (await users.findOne({ _id: customer })).addresses[0]._id.toString();
+  const ids = list => list.map(option => option._id.toString());
+  const daysFrom = (days, from = now) => new Date(from.getTime() + days * DAY);
+  const day = days => isoDate(daysFrom(days, shopToday(now)));
+
+  // The Medium Shell example: $252 for two.
+  const example = { patternId: style('Shell'), colorIds: ids([ivory, glass, gold]),
+    lightingId: plugIn._id.toString(), addOnIds: ids([wrap]), quantity: '2' };
+  const simple = { patternId: style('Hanging'), colorIds: ids([ivory]), lightingId: battery._id.toString(), quantity: '1' };
+  const wedding = { patternId: style('Flower'), colorIds: ids([glass, gold]), lightingId: plugIn._id.toString(),
+    remote: 'Remote', quantity: '6', neededBy: day(10), giftMessage: 'For Jamie and Ari',
+    notes: 'Table centerpieces for a reception.' };
+
+  // Orders are placed with checkout and moved through the workflow, so every price, snapshot and
+  // history entry comes from the app's own rules. Fixed numbers and back-dated times keep the
+  // README examples (PL-1042, PL-1044) and the dashboards realistic.
+  async function place(number, product, design, placedDaysAgo) {
+    const { _id } = await placeOrder(buyer, product._id, { ...design, addressId });
+    const placed = daysFrom(-placedDaysAgo);
+    await orders.updateOne({ _id }, { $set: { orderNumber: number, createdAt: placed, updatedAt: placed,
+      'statusHistory.0.timestamp': placed } });
+    return { _id, placed };
   }
-  await createReview({ id: customer.toString(), role: 'customer' }, samples[4]._id, {
+  const later = (order, days) => ({ now: daysFrom(days, order.placed) });
+  async function advance(order, steps) {
+    for (const [status, days, input = {}] of steps) await transitionOrder(maker, order._id, status, input, later(order, days));
+  }
+  const accept = (order, days, lead = 14) =>
+    ['Accepted', days, { estimatedCompletion: isoDate(daysFrom(lead, shopToday(daysFrom(days, order.placed)))) }];
+
+  const pending = await place('PL-1040', hanging, simple, 1);
+  await editOrder(buyer, pending._id, { ...simple, quantity: '2', addressId,
+    notes: 'Two matching lights for a nursery, please.' }, later(pending, 0.1));
+
+  const accepted = await place('PL-1041', flower, wedding, 3);
+  await advance(accepted, [accept(accepted, 1, 8)]);
+  await editOrder(maker, accepted._id, { ...wedding, colorIds: ids([ivory, glass, gold]), addressId,
+    adjustment: '-15', adjustmentNote: 'Wedding discount for six centerpieces.' }, later(accepted, 1.5));
+
+  const inProduction = await place('PL-1042', shell, example, 9);
+  await advance(inProduction, [accept(inProduction, 1), ['In Production', 3]]);
+
+  const shipped = await place('PL-1043', hanging, { ...simple, size: 'Medium', quantity: '3' }, 20);
+  await advance(shipped, [accept(shipped, 1), ['In Production', 2],
+    ['Shipped', 12, { carrier: 'USPS', trackingNumber: '9400 1000 0000 0000 0000 00' }]]);
+
+  const completed = await place('PL-1044', shell, example, 40);
+  await advance(completed, [accept(completed, 1), ['In Production', 2],
+    ['Shipped', 13, { carrier: 'UPS', trackingNumber: '1Z999AA10123456784' }], ['Completed', 17]]);
+
+  const rejected = await place('PL-1045', flower, { ...wedding, neededBy: '' }, 15);
+  await advance(rejected, [['Rejected', 1, { note: 'I can’t source enough sea glass straw this month. Sorry!' }]]);
+
+  const cancelled = await place('PL-1046', shell, example, 12);
+  await advance(cancelled, [accept(cancelled, 1)]);
+  await transitionOrder(buyer, cancelled._id, 'Cancelled', { note: 'Our plans changed.' }, later(cancelled, 2));
+
+  for (const order of [accepted, inProduction, shipped]) {
+    const question = await sendMessage(buyer, order._id, 'Can you use pale gold?');
+    await sendMessage(maker, order._id, 'Yes, I have that shade.');
+    await markRead(maker, order._id, [question._id]);
+  }
+  await createReview(buyer, completed._id, {
     rating: 5, comment: 'The pair looked lovely on our table.'
   });
   console.log('Loaded sample data into', config.dbName);

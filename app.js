@@ -11,7 +11,8 @@ import { loadSession, protectForms, notice } from './middleware.js';
 
 export const app = express();
 app.disable('x-powered-by');
-app.engine('handlebars', engine({ helpers: { money: value => '$' + value.toFixed(2) } }));
+// Negative amounts (owner price adjustments) show as −$15.00, matching the discount row.
+app.engine('handlebars', engine({ helpers: { money: value => (value < 0 ? '−$' : '$') + Math.abs(value).toFixed(2) } }));
 app.set('view engine', 'handlebars');
 app.use((req, res, next) => {
   res.set('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
