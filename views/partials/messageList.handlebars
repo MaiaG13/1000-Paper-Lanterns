@@ -1,0 +1,8 @@
+<ol class="message-list" aria-label="Conversation" data-closed="{{closed}}">
+  {{#each messages}}
+    <li data-message="{{id}}" {{#if unread}}data-unread{{/if}} {{#if mine}}class="mine"{{/if}}>
+      <strong>{{sender}}</strong> <time datetime="{{iso}}">{{time}}</time>
+      <p>{{text}}</p>
+    </li>
+  {{/each}}
+</ol>
