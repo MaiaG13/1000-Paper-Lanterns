@@ -63,7 +63,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Area | Working starting point | Next work |
 | --- | --- | --- |
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
-| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Shop settings and bulk discount tiers |
+| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Maintain catalog, options and shop settings |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
@@ -96,3 +96,13 @@ Sign in as the owner and open **Options**. Add or edit patterns, colors, lightin
 Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when a listed size lacks an active pattern, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
 
 Run `npm run test:accounts` to check the owner forms, size restrictions, pricing, stale checkout rejection and saved order snapshots against a temporary local database.
+
+## Shop settings
+
+As the owner, open **Settings** to set the maximum colors per lantern, price for each color after the first, rush fee percentage and bulk discounts. Shipping and production time remain on each product.
+
+Use **Add tier** and **Remove** to edit the discount list. Select **Save settings** to apply all changes together. Each minimum must be a unique whole quantity from 1 through the builder limit of 100. Percentages accept 0 through 100 with up to two decimal places. Remove every tier to disable bulk discounts.
+
+Only the highest eligible threshold applies. For example, with 5% off at 5 lanterns and 10% off at 10, an order of 12 receives 10% off. The rush fee applies to the discounted subtotal before shipping. New quotes and checkout use the saved rules. Existing order snapshots remain unchanged.
+
+Run `npm test` for validation checks and `npm run test:accounts` for owner permissions, tier changes, quote totals and order history checks using a temporary local database.

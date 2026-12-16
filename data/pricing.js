@@ -1,13 +1,13 @@
 import { ObjectId } from 'mongodb';
 import { options } from '../config/database.js';
 import { getProduct } from './products.js';
-import { getSettings } from './shopSettings.js';
+import { getSettings, MAX_QUANTITY } from './shopSettings.js';
 import { checkDate, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
 // One price calculation for AJAX quotes, checkout, order edits and the seed, so totals always agree.
 // Money is computed in whole cents and stored in dollars, matching the database proposal.
 
-export const MAX_QUANTITY = 100;
+export { MAX_QUANTITY };
 export const SHOP_TIME_ZONE = 'America/New_York';
 const DAY = 86400000;
 const types = { pattern: 'pattern', color: 'color', lighting: 'lighting', addOn: 'add-on' };

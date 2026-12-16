@@ -11,6 +11,7 @@ if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url))
   throw new Error('Account checks require a local MongoDB server.');
 const database = 'paper_lanterns_accounts_' + randomUUID();
 process.env.DB_NAME = database;
+const { checkOwnerSettings } = await import('./settingsChecks.js');
 const { checkOwnerOptions } = await import('./optionChecks.js');
 const { app } = await import('../app.js');
 const { connectDatabase, closeDatabase, users, products } = await import('../config/database.js');
@@ -64,6 +65,8 @@ try {
   await request('/owner/products', 403);
   await request('/owner/products/new', 403, {});
   await request('/owner/options/new', 403, {});
+  await request('/owner/settings', 403);
+  await request('/owner/settings', 403, {});
   await request('/logout', 403, { _csrf: 'bad' });
 
   const path = '/profile/addresses';
@@ -121,6 +124,7 @@ try {
   await request(inventory + '/new', 303, listing);
   const published = await products.findOne({ name: listing.name });
   await checkOwnerOptions(request, published);
+  await checkOwnerSettings(request, published);
   const editPath = inventory + '/' + published._id;
   const publicPath = '/products/' + published._id;
   assert.match(await request(inventory, 200), /Confirm archive/);

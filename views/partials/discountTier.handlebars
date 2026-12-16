@@ -1,0 +1,9 @@
+<div class="discount-tier">
+  <label>Minimum quantity
+    <input type="number" name="minQuantity" min="1" max="{{@root.maxQuantity}}" step="1" required value="{{minQuantity}}">
+  </label>
+  <label>Discount (%)
+    <input type="number" name="percentOff" min="0" max="100" step="0.01" required value="{{percentOff}}">
+  </label>
+  <button class="link" name="action" value="remove-{{@index}}" formnovalidate>Remove</button>
+</div>
