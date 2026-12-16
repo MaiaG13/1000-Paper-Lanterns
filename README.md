@@ -32,7 +32,7 @@ Configuration lives in `config/index.js`. Export environment variables in your s
 
 Run `npm run upgrade:choices` once on an existing database instead of reseeding. The upgrade adds Hanging, Shell, Pointsettia and Flower at $0, deactivates the two original weaves, extends the original all-size choices to Extra Large and updates the two legacy sample product styles. Orders retain their saved designs and totals. New databases get these choices from the seed.
 
-Products support Small, Medium, Large and Extra Large. The builder starts from the product’s style and size. Both remote choices are free and default to No remote. The selected style is saved in the order’s style field. The existing pattern ID and snapshot fields remain compatible with earlier orders.
+Every product offers Small, Medium, Large and Extra Large in the builder. The listing size is the default selection only. Changing size keeps the same base price and updates which options are available. Checkout saves the chosen size. Both remote choices are free and default to No remote. The selected style is saved in the order’s style field. The existing pattern ID and snapshot fields remain compatible with earlier orders.
 
 ## Accounts and checkout integration
 
@@ -99,7 +99,7 @@ Sign in as the demo owner and open **Products**. Use **Add product** to publish 
 
 Sign in as the owner and open **Options**. Add or edit styles, colors, lighting and add-ons. Choose at least one eligible size. Prices apply per lantern. Enter zero for colors because the builder already applies the shop’s extra-color charge.
 
-Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when a listed size lacks an active style, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
+Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when any size lacks an active style, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
 
 Run `npm run test:accounts` to check the owner forms, size restrictions, pricing, stale checkout rejection and saved order snapshots against a temporary local database.
 

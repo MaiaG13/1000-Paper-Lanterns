@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import { options } from '../config/database.js';
 import { getProduct } from './products.js';
 import { getSettings, MAX_QUANTITY } from './shopSettings.js';
-import { checkDate, checkInteger, sanitizeText, InputError } from '../helpers.js';
+import { checkSize, checkDate, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
 // One price calculation for AJAX quotes, checkout, order edits and the seed, so totals always agree.
 // Money is computed in whole cents and stored in dollars, matching the database proposal.
@@ -75,6 +75,7 @@ export function normalizeDesign(raw = {}) {
   const remote = raw.remote === undefined ? 'No remote' : raw.remote;
   if (!['Remote', 'No remote'].includes(remote)) throw fail('Choose Remote or No remote.');
   return {
+    size: raw.size === undefined ? undefined : checkSize(raw.size),
     remote,
     patternId: pickId(raw.patternId, 'Choose a style.'),
     colorIds: idList(raw.colorIds, 'Choose valid colors.', 20),
@@ -94,14 +95,15 @@ const snapshot = option => ({ optionId: option._id, name: option.name, price: op
  * @returns {{customization, priceBreakdown, quote}} customization and priceBreakdown match the order schema
  */
 export function priceDesign(product, optionDocs, shop, design, today = shopToday()) {
+  const size = checkSize(design.size === undefined ? product.size : design.size);
   const byId = new Map(optionDocs.map(option => [option._id.toString(), option]));
   const choose = (id, type) => {
     const option = byId.get(id.toString());
     if (!option || !option.isActive)
       throw fail('One of your choices is no longer available. Please choose again.');
     if (option.type !== type) throw fail(option.name + ' is not a ' + types[type] + ' choice.');
-    if (!option.allowedSizes?.includes(product.size))
-      throw fail(option.name + ' is not available for ' + product.size.toLowerCase() + ' lanterns.');
+    if (!option.allowedSizes?.includes(size))
+      throw fail(option.name + ' is not available for ' + size.toLowerCase() + ' lanterns.');
     return option;
   };
 
@@ -132,7 +134,7 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
 
   return {
     customization: {
-      productName: product.name, style: pattern.name, size: product.size,
+      productName: product.name, style: pattern.name, size,
       remote: design.remote ?? 'No remote',
       pattern: snapshot(pattern), colors: colors.map(snapshot), lighting: snapshot(lighting),
       addOns: addOns.map(snapshot), giftMessage: design.giftMessage
@@ -163,7 +165,7 @@ export async function calculatePrice(productId, raw, { now = new Date() } = {}) 
 }
 
 /**
- * Every active option, grouped for the builder, marked available or not for this product's size.
+ * Every active option, grouped for the builder, marked available or not for the chosen size.
  * Options the size can't use are shown disabled with the reason instead of being hidden.
  */
 export async function getBuilderOptions(size) {

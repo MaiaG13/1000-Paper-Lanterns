@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getProduct } from '../data/products.js';
+import { getProduct, sizes } from '../data/products.js';
 import { getSettings } from '../data/shopSettings.js';
 import { getProfile } from '../data/users.js';
 import { getOrder } from '../data/orders.js';
@@ -35,7 +35,7 @@ function currentSelection(groups, raw, product) {
     colorIds: list(raw.colorIds).map(String), addOnIds: list(raw.addOnIds).map(String) };
 }
 
-function groupsForView(groups, selection, product, shop) {
+function groupsForView(groups, selection, size, shop) {
   const chosen = new Set([selection.patternId, selection.lightingId, ...selection.colorIds, ...selection.addOnIds]);
   return GROUPS.map(group => ({
     ...group,
@@ -44,10 +44,10 @@ function groupsForView(groups, selection, product, shop) {
       : group.hint,
     choices: groups[group.key].map(option => ({
       id: option._id.toString(), name: option.name, description: option.description !== option.name ? option.description : null,
-      available: option.available,
+      allowedSizes: option.allowedSizes.join("|"), available: option.available,
       checked: option.available && chosen.has(option._id.toString()),
       priceLabel: option.price > 0 ? '+' + money(option.price) : 'Included',
-      reason: 'Not available for ' + product.size.toLowerCase() + ' lanterns'
+      reason: 'Not available for ' + size.toLowerCase() + ' lanterns'
     }))
   })).filter(group => group.choices.length);
 }
@@ -68,7 +68,8 @@ function tierText(shop) {
 }
 
 async function renderBuilder(req, res, product, raw = null, error = '') {
-  const [groups, shop] = await Promise.all([getBuilderOptions(product.size), getSettings()]);
+  const size = sizes.includes(raw?.size) ? raw.size : product.size;
+  const [groups, shop] = await Promise.all([getBuilderOptions(size), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
   const selection = currentSelection(groups, raw, product);
   const values = {
@@ -81,7 +82,7 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
   let summary = EMPTY;
   let quoteError = '';
   try {
-    const priced = await calculatePrice(product._id, { ...selection, remote: raw?.remote, quantity: values.quantity || 1,
+    const priced = await calculatePrice(product._id, { ...selection, size, remote: raw?.remote, quantity: values.quantity || 1,
       neededBy: values.neededBy, giftMessage: values.giftMessage });
     summary = summaryFor(priced.priceBreakdown, priced.quote);
   } catch (e) {
@@ -102,7 +103,8 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
   res.render('builder', {
     title: 'Design your ' + product.name, product, shop, summary, quoteError, error, values,
     withRemote: raw?.remote === 'Remote',
-    groups: groupsForView(groups, selection, product, shop), tiers: tierText(shop),
+    sizes: sizes.map(value => ({ value, selected: value === size })),
+    groups: groupsForView(groups, selection, size, shop), tiers: tierText(shop),
     minDate: isoDate(new Date(shopToday().getTime() + 86400000)), maxQuantity: MAX_QUANTITY,
     canOrder: user?.role === 'customer', addresses, newAddress
   });

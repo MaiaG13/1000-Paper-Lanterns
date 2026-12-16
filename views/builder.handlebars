@@ -8,6 +8,18 @@
   <div class="builder-choices">
     <p role="alert" tabindex="-1" id="builder-error">{{error}}</p>
 
+    <fieldset class="choice-group">
+      <legend>Size</legend>
+      <div class="choices">
+        {{#each sizes}}
+          <label class="choice">
+            <input type="radio" name="size" value="{{value}}" {{#if selected}}checked{{/if}} required>
+            <span class="choice-name">{{value}}</span>
+          </label>
+        {{/each}}
+      </div>
+      <p id="size-notice" role="status"></p>
+    </fieldset>
     {{#each groups}}
       <fieldset class="choice-group">
         <legend>{{legend}}</legend>
@@ -15,7 +27,7 @@
         <div class="choices">
           {{#each choices}}
             <label class="choice{{#unless available}} unavailable{{/unless}}">
-              <input type="{{../input}}" name="{{../name}}" value="{{id}}"
+              <input type="{{../input}}" name="{{../name}}" value="{{id}}" data-sizes="{{allowedSizes}}" data-price="{{priceLabel}}"
                 {{#if checked}}checked{{/if}} {{#unless available}}disabled data-unavailable{{/unless}}>
               <span class="choice-name">{{name}}{{#if description}}<small>{{description}}</small>{{/if}}</span>
               <span class="choice-price">{{#if available}}{{priceLabel}}{{else}}{{reason}}{{/if}}</span>

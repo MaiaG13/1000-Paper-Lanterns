@@ -8,7 +8,7 @@
     {{/each}}
   </div>
   <div>
-    <p class="kicker">{{product.size}} · {{product.style}}</p>
+    <p class="kicker">{{product.style}} · Default size {{product.size}}</p>
     <h1>{{title}}</h1>
     <a href="#reviews">
       {{#if product.reviewCount}}
@@ -22,7 +22,7 @@
       <div><dt>Time to make</dt><dd>{{product.leadTimeDays}} {{#if oneDay}}day{{else}}days{{/if}}</dd></div>
     </dl>
     <a class="button" href="/builder/{{product._id}}">Customize this lantern</a>
-    <p>Choose style, colors, lighting and remote preferences to see your total.</p>
+    <p>Choose any size from Small to Extra Large, then select your style, colors, lighting and remote.</p>
   </div>
 </div>
 <section id="reviews" aria-label="Customer reviews">

@@ -15,18 +15,19 @@ try {
   }
   const product = await products.findOne({ style: 'Shell' });
   const ids = Object.fromEntries((await options.find().toArray()).map(o => [o.name, o._id.toString()]));
-  const design = { patternId: ids['Shell'], colorIds: [ids.Ivory, ids['Sea Glass'], ids.Gold],
+  const design = { size: 'Extra Large', patternId: ids['Shell'], colorIds: [ids.Ivory, ids['Sea Glass'], ids.Gold],
     lightingId: ids['Plug-in LEDs'], addOnIds: [ids['Gift Wrap']], quantity: '2' };
 
   // Builder: a live quote, then a real order for customers; owners are refused.
   async function checkout(role) {
     const html = await (await fetch(base + '/builder/' + product._id, { headers: { cookie } })).text();
+    assert.doesNotMatch(html, /name="addressId"[^>]*data-sizes/);
     const token = html.match(/name="_csrf" value="([a-f0-9]+)"/)[1];
     const quote = await fetch(base + '/builder/' + product._id + '/quote', { method: 'POST',
       headers: { cookie, 'X-CSRF-Token': token, Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(design) });
     assert.equal((await quote.json()).summary.total, 252, 'quote total');
-    const form = new URLSearchParams({ _csrf: token, patternId: design.patternId, remote: 'Remote', lightingId: design.lightingId,
+    const form = new URLSearchParams({ _csrf: token, patternId: design.patternId, size: design.size, remote: 'Remote', lightingId: design.lightingId,
       quantity: '2', addressId: html.match(/name="addressId" value="([a-f0-9]{24})"/)?.[1] ?? 'new' });
     for (const id of design.colorIds) form.append('colorIds', id);
     form.append('addOnIds', design.addOnIds[0]);
@@ -34,7 +35,14 @@ try {
       redirect: 'manual', headers: { cookie }, body: form });
     if (role === 'owner') return assert.equal(placed.status, 403, 'owner order');
     assert.equal(placed.status, 303, 'order placed');
-    await page(placed.headers.get('location'), /PL-\d{5}[\s\S]*Medium · Shell · Remote[\s\S]*\$252\.00/);
+    await page(placed.headers.get('location'), /PL-\d{5}[\s\S]*Extra Large · Shell · Remote[\s\S]*\$252\.00/);
+  }
+  for (const listing of await products.find({ isActive: true }).toArray()) {
+    const view = await (await fetch(base + '/builder/' + listing._id)).text();
+    for (const size of ['Small', 'Medium', 'Large', 'Extra Large']) {
+      assert.ok(view.includes('name="size" value="' + size + '"'));
+    }
+    assert.ok(view.includes('name="size" value="' + listing.size + '" checked'));
   }
   const order = await orders.findOne({ status: 'In Production' });
   await page('/products?q=shell', /Medium Shell/);

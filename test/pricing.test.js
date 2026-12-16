@@ -115,3 +115,20 @@ test('remote choice is recorded without changing any price', () => {
   assert.throws(() => design({ remote: ['Remote', 'No remote'] }), /Choose Remote/);
   assert.throws(() => design({ remote: 'paid' }), /Choose Remote/);
 });
+
+test('customers can select any size without changing the listing or its base price', () => {
+  const sizes = ['Small', 'Medium', 'Large', 'Extra Large'];
+  const choices = all.map(item => ({ ...item, allowedSizes: sizes }));
+  for (const size of sizes) {
+    const result = price({ size }, shell, choices);
+    assert.equal(result.customization.size, size);
+    assert.deepEqual(result.priceBreakdown, price().priceBreakdown);
+  }
+  assert.equal(shell.size, 'Medium');
+  for (const size of ['Custom', '', null, ['Small', 'Large']]) assert.throws(() => design({ size }));
+});
+
+test('option compatibility follows the chosen size instead of the listing default', () => {
+  assert.throws(() => price({ size: 'Small' }, shell), /not available for small/);
+  assert.equal(price({ size: 'Medium' }, small).customization.size, 'Medium');
+});
