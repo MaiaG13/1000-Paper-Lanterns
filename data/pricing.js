@@ -128,7 +128,7 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
     .sort((a, b) => b.minQuantity - a.minQuantity)[0];
   const bulkPercent = tier?.percentOff ?? 0;
   const bulkDiscount = Math.round(subtotal * bulkPercent / 100);
-  const rushFee = rush ? Math.round((subtotal - bulkDiscount) * shop.rushFeePercent / 100) : 0;
+  const rushFee = rush ? Math.round(subtotal * shop.rushFeePercent / 100) : 0;
   const shipping = cents(product.shippingPrice) * design.quantity;
   const total = subtotal - bulkDiscount + rushFee + shipping;
 

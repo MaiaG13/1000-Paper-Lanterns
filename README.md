@@ -50,7 +50,7 @@ Here’s one way to check the math with a freshly seeded database. Keep the Shel
 | Shipping at $12 each | $24 |
 | **Order total** | **$252** |
 
-Try changing the quantity to 5 and then 10. The discount goes from 5% to 10%. Only the highest qualifying discount applies. If you need the lanterns sooner than the listed production time, the shop adds a rush fee after the discount and before shipping.
+Try changing the quantity to 5 and then 10. The discount goes from 5% to 10%. Only the highest qualifying discount applies. If you need the lanterns sooner than the listed production time, the shop adds a rush fee from the original subtotal.
 
 At checkout, you can use a saved address or enter one just for that order. The server recalculates the price and saves a copy of the design, total and shipping address. That way, editing a product or changing your address later won’t change an order you already placed.
 

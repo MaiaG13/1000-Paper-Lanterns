@@ -64,9 +64,12 @@ test('a needed-by date inside the lead time adds the rush fee', () => {
   assert.throws(() => price({ neededBy: '2026-02-30' }), /real date/);
 });
 
-test('rush fee applies after the bulk discount', () => {
+test('rush fee applies before the bulk discount', () => {
   const { priceBreakdown } = price({ quantity: 5, neededBy: day(3) });
-  assert.equal(priceBreakdown.rushFee, Math.round((620 - 31) * 20) / 100);
+  assert.equal(priceBreakdown.subtotal, 620);
+  assert.equal(priceBreakdown.bulkDiscount, 31);
+  assert.equal(priceBreakdown.rushFee, 124);
+  assert.equal(priceBreakdown.total, 773);
 });
 
 test('options must fit the size, type and limits', () => {
