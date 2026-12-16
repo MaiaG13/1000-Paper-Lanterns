@@ -365,18 +365,17 @@ export const checkState = (state) => {
     return checkString(state, "state", {
         uppercase: true,
         allowedValues: [
-            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DC", "DE", "FL", "GA",
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
             "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
             "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
             "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
-            "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
-            "AS", "GU", "MP", "PR", "VI", "AA", "AE", "AP", "FM", "MH", "PW"
+            "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
         ]
     });
 };
 
 export const checkZip = (zip) => {
-    return checkString(zip, "zip", {regex: /^\d{5}(?:-\d{4})?$/})
+    return checkString(zip, "zip", {regex: /^\d{5}$/})
 };
 
 export const checkAddress = (address) => {
@@ -683,7 +682,7 @@ export const calculateUnitPrice = (basePrice, optionsTotal) => {
 };
 
 export const calculateSubtotal = (unitPrice, quantity) => {
-    return (Math.round(unitPrice * 100) * quantity) / 100;
+    return unitPrice * quantity;
 };
 
 export const calculateBulkDiscount = (subtotal, quantity, tiers) => {
@@ -731,15 +730,15 @@ export const calculateRushFee = (subtotal, neededBy, leadTimeDays, rushFeePercen
         return 0;
     }
 
-    return Math.round(Math.round(subtotal * 100) * rushFeePercent / 100) / 100;
+    return subtotal * rushFeePercent/100;
 };
 
 export const calculateShipping = (shippingPrice, quantity) => {
-    return (Math.round(shippingPrice * 100) * quantity) / 100
+    return shippingPrice * quantity;
 };
 
 export const calculateTotal = (subtotal, bulkDiscount, rushFee, shipping, adjustment) => {
-    return (Math.round(subtotal * 100) - Math.round(bulkDiscount * 100) + Math.round(rushFee * 100) + Math.round(shipping * 100) + Math.round(adjustment * 100)) / 100;
+    return subtotal - bulkDiscount + rushFee + shipping + adjustment;
 };
 
 export const calculatePriceBreakdown = (product, customization, quantity, neededBy, settings) => {

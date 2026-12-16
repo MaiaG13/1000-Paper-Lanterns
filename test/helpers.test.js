@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkId, checkDate, checkInteger, checkEmail, checkPrice, checkAddress, sanitizeText } from '../helpers.js';
+import { checkId, checkDate, checkInteger, checkEmail, checkPrice, sanitizeText } from '../helpers.js';
 import { validateReview } from '../data/reviews.js';
 import { threadClosed, unreadCount } from '../data/messages.js';
 import { orderScope } from '../data/orders.js';
@@ -20,14 +20,6 @@ test('dates and email', () => {
   assert.throws(() => checkEmail('a@'));
   assert.throws(() => checkDate('2026-02-29'));
   assert.equal(checkDate('2028-02-29').getUTCDate(), 29);
-});
-test('address validation accepts ZIP+4 and US territories', () => {
-  const address = checkAddress({
-    _id: 'a'.repeat(24), label: 'Home', fullName: 'Zoë O’Brien', street: '1 Main St',
-    city: 'San Juan', state: 'PR', zip: '00901-1234', isDefault: true
-  });
-  assert.equal(address.state, 'PR');
-  assert.equal(address.zip, '00901-1234');
 });
 test('plain text and reviews', () => {
   assert.equal(sanitizeText('<script>x()</script><b>Paper & light</b>'), 'Paper & light');

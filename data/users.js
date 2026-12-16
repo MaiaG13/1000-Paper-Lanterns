@@ -10,28 +10,21 @@ function sessionUser(account) {
 }
 
 export async function getSessionUser(id) {
-  return sessionUser(await users.findOne({ _id: helper.checkId(id) }, { projection: { role: 1, firstName: 1 } }));
+  return sessionUser(await users.findOne({ _id: checkId(id) }, { projection: { role: 1, firstName: 1 } }));
 }
 
 export async function registerCustomer(raw) {
-  const input = registration(raw);
-  const firstName = helper.checkName(input.firstName, "First name");
-  const lastName = helper.checkName(input.lastName, "Last name");
-  const email = helper.checkEmail(input.email);
-  const password = input.password;
+  const { firstName, lastName, email, password } = registration(raw);
   const account = {
-    _id: new ObjectId(), firstName, lastName,
-    email, hashedPassword: await bcrypt.hash(password, 12),
+    _id: new ObjectId(), firstName: sanitizeText(firstName, 50), lastName: sanitizeText(lastName, 50),
+    email: checkEmail(email), hashedPassword: await bcrypt.hash(password, 12),
     role: 'customer', addresses: [], createdAt: new Date()
   };
   try {
-    const result = await users.insertOne(account);
-    if (!result.acknowledged || !result.insertedId?.equals(account._id)) {
-      throw new Error('Could not create account.');
-    }
+    await users.insertOne(account);
   } catch (error) {
     if (error.code !== 11000) throw error;
-    const duplicate = new helper.InputError('This email is already registered. Try signing in.');
+    const duplicate = new InputError('This email is already registered. Try signing in.');
     duplicate.status = 409;
     throw duplicate;
   }
@@ -40,26 +33,26 @@ export async function registerCustomer(raw) {
 
 export async function authenticate(email, password) {
   const input = credentials({ email, password });
-  const account = await users.findOne({ email: helper.checkEmail(input.email) });
+  const account = await users.findOne({ email: checkEmail(input.email) });
   if (!account || !await bcrypt.compare(input.password, account.hashedPassword)) return null;
   return sessionUser(account);
 }
 
 export function getProfile(userId) {
-  return users.findOne({ _id: helper.checkId(userId) }, {
+  return users.findOne({ _id: checkId(userId) }, {
     projection: { firstName: 1, lastName: 1, email: 1, role: 1, addresses: 1 }
   });
 }
 
 export async function getAddress(userId, addressId) {
-  const id = helper.checkId(addressId);
+  const id = checkId(addressId);
   const profile = await getProfile(userId);
   return profile?.addresses.find(address => address._id.equals(id)) ?? null;
 }
 
 // Compare the original array at write time so concurrent tabs cannot overwrite one another.
 async function updateAddresses(userId, addressId, change) {
-  const id = addressId === null ? null : helper.checkId(addressId);
+  const id = addressId === null ? null : checkId(addressId);
   const profile = await getProfile(userId);
   if (!profile) return false;
   const addresses = [...profile.addresses];
@@ -70,11 +63,8 @@ async function updateAddresses(userId, addressId, change) {
     addresses[0] = { ...addresses[0], isDefault: true };
   const result = await users.updateOne({ _id: profile._id, addresses: profile.addresses },
     { $set: { addresses } });
-  if (!result.acknowledged) {
-    throw new Error("Could not verify that the address change was saved.");
-  }
   if (!result.matchedCount) {
-    const conflict = new helper.InputError('Your addresses changed in another tab. Reload your profile and try again.');
+    const conflict = new InputError('Your addresses changed in another tab. Reload your profile and try again.');
     conflict.status = 409;
     throw conflict;
   }
@@ -89,11 +79,10 @@ function makeDefault(addresses, index) {
 
 export function saveAddress(userId, raw, addressId = null) {
   const fields = addressFields(raw);
-
+  for (const key of ['label', 'fullName', 'street', 'city']) fields[key] = sanitizeText(fields[key]);
   return updateAddresses(userId, addressId, (addresses, index) => {
     const previous = addresses[index];
-
-    const entry = helper.checkAddress({ ...fields, _id: previous?._id ?? new ObjectId() });
+    const entry = { ...fields, _id: previous?._id ?? new ObjectId() };
     if (previous) addresses[index] = entry;
     else addresses.push(entry);
     if (fields.isDefault || previous?.isDefault) makeDefault(addresses, previous ? index : addresses.length - 1);
@@ -101,9 +90,9 @@ export function saveAddress(userId, raw, addressId = null) {
 }
 
 export function setDefaultAddress(userId, addressId) {
-  return updateAddresses(userId, helper.checkId(addressId), makeDefault);
+  return updateAddresses(userId, checkId(addressId), makeDefault);
 }
 
 export function removeAddress(userId, addressId) {
-  return updateAddresses(userId, helper.checkId(addressId), (addresses, index) => addresses.splice(index, 1));
+  return updateAddresses(userId, checkId(addressId), (addresses, index) => addresses.splice(index, 1));
 }
