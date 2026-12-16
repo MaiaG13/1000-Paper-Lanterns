@@ -1,0 +1,38 @@
+<div class="panel shop-settings">
+  <h1>{{title}}</h1>
+  <p>Changes apply to new quotes and checkout. Past orders keep their original totals.</p>
+  {{#if saved}}<p role="status" class="tag">Settings saved</p>{{/if}}
+  <form method="post" action="/owner/settings" id="shop-settings">
+    {{> csrf}}
+    {{! Enter should save, never remove the first tier. }}
+    <button name="action" value="save" hidden>Save settings</button>
+    <p role="alert">{{error}}</p>
+    <h2>Straw colors</h2>
+    <div class="pair">
+      <label>Maximum colors per lantern
+        <input type="number" name="maxColors" min="1" step="1" value="{{shop.maxColors}}" required>
+      </label>
+      <label>Each extra color ($)
+        <input type="number" name="extraColorPrice" min="0" step="0.01" value="{{shop.extraColorPrice}}" required>
+      </label>
+    </div>
+    <p class="hint">The first color is included. Manage available colors under <a href="/owner/options#color">Options</a>.</p>
+    <h2>Rush orders</h2>
+    <label>Rush fee (%)
+      <input type="number" name="rushFeePercent" min="0" max="100" step="0.01" value="{{shop.rushFeePercent}}" required>
+    </label>
+    <p class="hint">Applies after discounts and before shipping when the needed-by date falls inside the production time. Set production time and shipping under <a href="/owner/products">Products</a>.</p>
+    <h2>Bulk discounts</h2>
+    <p>Only the highest quantity threshold reached applies. Remove all tiers to turn off bulk discounts.</p>
+    <div id="discounts">
+      {{#each shop.bulkDiscountTiers}}{{> discountTier}}{{/each}}
+    </div>
+    <button class="secondary" name="action" value="add" formnovalidate>Add tier</button>
+    <div class="actions">
+      <button name="action" value="save">Save settings</button>
+      <a href="/owner/settings">Discard changes</a>
+    </div>
+  </form>
+  <template id="tier-template">{{> discountTier}}</template>
+</div>
+<script src="/public/js/shopSettings.js" defer></script>

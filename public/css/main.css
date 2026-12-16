@@ -210,3 +210,14 @@ textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; paddin
 .option-row p { margin: .25rem 0; color: var(--muted) }
 .option-row details { max-width: 15rem }
 .choice-name small { display: block; color: var(--muted); font-weight: normal }
+
+/* Shop pricing */
+.shop-settings { max-width: 44rem }
+.discount-tier { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 1rem; margin-bottom: 1rem }
+.discount-tier label { margin: 0; min-width: 0 }
+.discount-tier button { padding: .65rem 0 }
+.shop-settings .actions { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line) }
+@media (max-width: 32rem) {
+  .discount-tier { grid-template-columns: 1fr 1fr; gap: .5rem }
+  .discount-tier button { justify-self: start; padding: 0 }
+}
