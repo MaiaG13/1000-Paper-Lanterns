@@ -1,3 +1,21 @@
-<h2>Messages</h2>
-{{#each order.messages}}<p><strong>{{senderRole}}</strong> {{text}}</p>{{else}}<p>No messages yet.</p>{{/each}}
-{{#if closed}}<p>Thread closed.</p>{{else}}<p>Sending messages is under development.</p>{{/if}}
+<section id="messages" data-url="/orders/{{order._id}}/messages" aria-labelledby="messages-heading">
+  <div class="section-heading">
+    <h2 id="messages-heading">Messages</h2>
+    <button type="button" id="refresh-thread" class="link" hidden>Refresh</button>
+  </div>
+  <p id="thread-error" role="alert"></p>
+  <div role="log" aria-label="Order messages" aria-live="polite" tabindex="0" id="thread">
+    <p id="no-messages" {{#if messages.length}}hidden{{/if}}>No messages yet.</p>
+    {{> messageList}}
+  </div>
+  <p id="thread-closed" {{#unless closed}}hidden{{/unless}}>This order is closed. The conversation is read-only.</p>
+  {{#unless closed}}
+    <form method="post" action="/orders/{{order._id}}/messages">
+      {{> csrf}}
+      <label>Message to {{#if owner}}the customer{{else}}the shop owner{{/if}}
+        <textarea name="text" rows="3" maxlength="2000" required></textarea>
+      </label>
+      <div class="actions"><button>Send message</button><span role="status"></span></div>
+    </form>
+  {{/unless}}
+</section>

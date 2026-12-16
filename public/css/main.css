@@ -221,3 +221,15 @@ textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; paddin
   .discount-tier { grid-template-columns: 1fr 1fr; gap: .5rem }
   .discount-tier button { justify-self: start; padding: 0 }
 }
+
+/* Order conversations */
+.tag[hidden], #messages [hidden] { display: none }
+#messages { max-width: 46rem; border-top: 1px solid var(--line); padding-top: 1.5rem; margin: 2rem 0 }
+#thread { position: relative; max-height: 26rem; overflow-y: auto; margin: 1rem 0; padding: .25rem }
+.message-list { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none }
+.message-list li { justify-self: start; max-width: 85%; background: var(--paper); border: 1px solid var(--line); border-radius: .9rem .9rem .9rem 0; padding: .75rem 1rem }
+.message-list .mine { justify-self: end; background: #fae5ce; border-radius: .9rem .9rem 0 .9rem }
+.message-list time { font-size: .8rem; color: var(--muted); margin-left: .35rem }
+.message-list p { white-space: pre-wrap; margin: .35rem 0 0 }
+.message-list [data-unread] { border-left: 4px solid var(--clay) }
+#messages textarea { width: 100%; padding: .75rem; border-radius: .5rem; resize: vertical; font: 400 1rem/1.5 system-ui, sans-serif }
