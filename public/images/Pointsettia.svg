@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270">
+  <defs>
+    <radialGradient id="glow" cy=".8" r=".8"><stop stop-color="#fffbe1"/><stop offset="1" stop-color="#b3482c"/></radialGradient>
+    <g id="petal" stroke="#b3482c" stroke-width="2">
+      <path d="M200 135Q143 83 200 16Q257 83 200 135Z" fill="url(#glow)"/>
+      <path d="M200 135V52M200 116L184 81M200 106L216 71" opacity=".55"/>
+    </g>
+    <g id="pair"><use href="#petal"/><use href="#petal" transform="rotate(180 200 135)"/></g>
+  </defs>
+  <rect width="400" height="270" fill="#edd5bd"/>
+  <use href="#pair"/><use href="#pair" transform="rotate(45 200 135)"/>
+  <use href="#pair" transform="rotate(90 200 135)"/><use href="#pair" transform="rotate(135 200 135)"/>
+  <circle cx="200" cy="135" r="27" fill="#fff5c5" stroke="#d59c57" stroke-width="4"/>
+</svg>

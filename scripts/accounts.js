@@ -169,6 +169,8 @@ try {
   await request('/owner/options', 403);
   await checkMessages(base, customer, password);
   await checkReviews({ request, customer, published, base, cookie, token, png });
+  const { checkChoiceUpgrade } = await import('./choiceChecks.js');
+  await checkChoiceUpgrade();
   await users.deleteOne({ _id: customer._id });
   await request('/profile', 401);
   await request('/profile', 302);

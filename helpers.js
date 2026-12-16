@@ -415,13 +415,13 @@ export const checkShippingAddress = (shippingAddress) => {
 // PRODUCT VALIDATION
 // ============================================================
 
-let styles = ["Hanging", "Shell", "Pointsettia", "Flower"];
+export const styles = ["Hanging", "Shell", "Pointsettia", "Flower"];
 
 export const checkStyle = (style) => {
     return checkString(style, "style", {allowedValues: styles});
 };
 
-let sizes = ["Small", "Medium", "Large", "Extra Large", "Custom"];
+export const sizes = ["Small", "Medium", "Large", "Extra Large"];
 
 export const checkSize = (size) => {
     return checkString(size, "size", {allowedValues: sizes});
@@ -486,7 +486,7 @@ export const checkOptionType = (type) => {
 export const checkAllowedSizes = (allowedSizes) => {
     return checkStringArray(allowedSizes, "allowed Sizes", {
         arrayOptions: { allowDuplicates: false },
-        stringOptions: { allowedValues: ["Small", "Medium", "Large"] }
+        stringOptions: { allowedValues: sizes }
     });
 };
 

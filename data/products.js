@@ -1,8 +1,7 @@
 import { products } from '../config/database.js';
-import { checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
+import { styles, sizes, checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
-export const styles = ['Nightlight', 'Shell', 'Centerpiece'];
-export const sizes = ['Small', 'Medium', 'Large'];
+export { styles, sizes };
 export const sorts = {
   '': { label: 'Name (A–Z)', fields: { name: 1 } },
   reverse: { label: 'Name (Z–A)', fields: { name: -1 } },

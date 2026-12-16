@@ -7,7 +7,7 @@ import {
 
 const router = Router();
 const base = '/owner/options';
-const categories = { pattern: 'Patterns', color: 'Colors', lighting: 'Lighting', addOn: 'Add-ons' };
+const categories = { pattern: 'Styles', color: 'Colors', lighting: 'Lighting', addOn: 'Add-ons' };
 const notices = new Map([
   ['created', 'Option added'], ['edited', 'Changes saved'],
   ['deactivate', 'Option deactivated'], ['restore', 'Option restored']
@@ -17,7 +17,7 @@ router.get('/', async (req, res) => {
   const [options, inUse] = await Promise.all([listOwnerOptions(), activeProductSizes()]);
   const groups = Object.entries(categories).map(([type, label]) => {
     const items = options.filter(item => item.type === type);
-    // A design needs a pattern, lighting and at least one color. Add-ons are optional.
+    // A design needs a style, lighting and at least one color. Add-ons are optional.
     const missing = type === 'addOn' ? [] : inUse.filter(size =>
       !items.some(item => item.isActive && item.allowedSizes.includes(size)));
     return {

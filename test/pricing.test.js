@@ -71,7 +71,7 @@ test('rush fee applies after the bulk discount', () => {
 
 test('options must fit the size, type and limits', () => {
   assert.throws(() => price({}, small), /Spiral Weave is not available for small lanterns/);
-  assert.throws(() => price({ patternId: ivory._id.toString() }), /not a pattern choice/);
+  assert.throws(() => price({ patternId: ivory._id.toString() }), /not a style choice/);
   assert.throws(() => price({}, shell, all.filter(o => o !== wrap)), /no longer available/);
   assert.throws(() => price({}, shell, all.map(o => o === gold ? { ...o, isActive: false } : o)), /no longer available/);
   assert.throws(() => price({ colorIds: [] }), /at least one color/);
@@ -85,7 +85,7 @@ test('form input is normalized and checked', () => {
   assert.deepEqual(single.addOnIds, []);
   assert.equal(design({ colorIds: [ivory, ivory].map(o => o._id.toString()) }).colorIds.length, 1);
   for (const quantity of ['0', '101', '1.5', 'two', -3]) assert.throws(() => design({ quantity }), /Quantity/);
-  assert.throws(() => design({ patternId: '' }), /Choose a pattern/);
+  assert.throws(() => design({ patternId: '' }), /Choose a style/);
   assert.throws(() => design({ lightingId: { $ne: null } }), /lighting/);
   assert.equal(design({ giftMessage: '  <b>Happy</b> anniversary ' }).giftMessage, 'Happy anniversary');
   assert.equal(design({ giftMessage: '   ' }).giftMessage, '');
@@ -103,4 +103,15 @@ test('money stays exact in cents', () => {
 
 test('today is the shop date in New York', () => {
   assert.equal(shopToday(new Date('2026-12-16T03:00:00Z')).toISOString(), '2026-12-15T00:00:00.000Z');
+});
+
+test('remote choice is recorded without changing any price', () => {
+  const included = price({ remote: 'Remote' });
+  const without = price({ remote: 'No remote' });
+  assert.equal(included.customization.remote, 'Remote');
+  assert.equal(without.customization.remote, 'No remote');
+  assert.deepEqual(included.priceBreakdown, without.priceBreakdown);
+  assert.equal(price().customization.remote, 'No remote');
+  assert.throws(() => design({ remote: ['Remote', 'No remote'] }), /Choose Remote/);
+  assert.throws(() => design({ remote: 'paid' }), /Choose Remote/);
 });

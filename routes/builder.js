@@ -17,17 +17,20 @@ const text = value => typeof value === 'string' ? value : '';
 const money = value => '$' + value.toFixed(2);
 
 const GROUPS = [
-  { key: 'pattern', legend: 'Pattern', input: 'radio', name: 'patternId', hint: 'Choose one weave.' },
+  { key: 'pattern', legend: 'Style', input: 'radio', name: 'patternId', hint: 'Choose one lantern style.' },
   { key: 'color', legend: 'Straw colors', input: 'checkbox', name: 'colorIds' },
   { key: 'lighting', legend: 'Lighting', input: 'radio', name: 'lightingId', hint: 'Choose one.' },
   { key: 'addOn', legend: 'Add-ons', input: 'checkbox', name: 'addOnIds', hint: 'Optional extras.' }
 ];
 
 // The current choices: from a submitted form, or sensible defaults (the first, cheapest available option).
-function currentSelection(groups, raw) {
+function currentSelection(groups, raw, product) {
   const first = type => groups[type].find(option => option.available)?._id.toString();
-  if (!raw) return { patternId: first('pattern'), lightingId: first('lighting'),
-    colorIds: [first('color')].filter(Boolean), addOnIds: [] };
+  if (!raw) {
+    const matching = groups.pattern.find(o => o.available && o.name === product.style);
+    return { patternId: matching?._id.toString() ?? first('pattern'), lightingId: first('lighting'),
+      colorIds: [first('color')].filter(Boolean), addOnIds: [] };
+  }
   return { patternId: text(raw.patternId), lightingId: text(raw.lightingId),
     colorIds: list(raw.colorIds).map(String), addOnIds: list(raw.addOnIds).map(String) };
 }
@@ -67,7 +70,7 @@ function tierText(shop) {
 async function renderBuilder(req, res, product, raw = null, error = '') {
   const [groups, shop] = await Promise.all([getBuilderOptions(product.size), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
-  const selection = currentSelection(groups, raw);
+  const selection = currentSelection(groups, raw, product);
   const values = {
     quantity: raw ? text(raw.quantity) : '1', neededBy: text(raw?.neededBy),
     giftMessage: text(raw?.giftMessage), notes: text(raw?.notes),
@@ -78,7 +81,7 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
   let summary = EMPTY;
   let quoteError = '';
   try {
-    const priced = await calculatePrice(product._id, { ...selection, quantity: values.quantity || 1,
+    const priced = await calculatePrice(product._id, { ...selection, remote: raw?.remote, quantity: values.quantity || 1,
       neededBy: values.neededBy, giftMessage: values.giftMessage });
     summary = summaryFor(priced.priceBreakdown, priced.quote);
   } catch (e) {
@@ -98,6 +101,7 @@ async function renderBuilder(req, res, product, raw = null, error = '') {
 
   res.render('builder', {
     title: 'Design your ' + product.name, product, shop, summary, quoteError, error, values,
+    withRemote: raw?.remote === 'Remote',
     groups: groupsForView(groups, selection, product, shop), tiers: tierText(shop),
     minDate: isoDate(new Date(shopToday().getTime() + 86400000)), maxQuantity: MAX_QUANTITY,
     canOrder: user?.role === 'customer', addresses, newAddress

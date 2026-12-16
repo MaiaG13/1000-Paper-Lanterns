@@ -5,7 +5,7 @@
 
   <h2>Your lantern</h2>
   <p>{{order.quantity}} × {{c.productName}}<br>
-    {{c.pattern.name}} · {{colorNames}} · {{c.lighting.name}}{{#if addOnNames}} · {{addOnNames}}{{/if}}</p>
+    {{c.size}} · {{c.pattern.name}}{{#if c.remote}} · {{c.remote}}{{/if}} · {{colorNames}} · {{c.lighting.name}}{{#if addOnNames}} · {{addOnNames}}{{/if}}</p>
   {{#if c.giftMessage}}<p>Gift message: “{{c.giftMessage}}”</p>{{/if}}
   {{#if neededBy}}<p>Needed by {{neededBy}}</p>{{/if}}
   {{#if order.notes}}<p>Notes: {{order.notes}}</p>{{/if}}

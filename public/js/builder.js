@@ -10,12 +10,13 @@ const table = form.querySelector('#price-summary');
 const maxColors = Number(form.dataset.maxColors);
 const colorBoxes = [...form.querySelectorAll('input[name="colorIds"]')];
 const newAddress = form.querySelector('#new-address');
-const pricedFields = new Set(['patternId', 'colorIds', 'lightingId', 'addOnIds', 'quantity', 'neededBy', 'giftMessage']);
+const pricedFields = new Set(['patternId', 'remote', 'colorIds', 'lightingId', 'addOnIds', 'quantity', 'neededBy', 'giftMessage']);
 const money = value => '$' + value.toFixed(2);
 
 function design() {
   const data = new FormData(form);
   return {
+    remote: data.get('remote'),
     patternId: data.get('patternId') ?? '', lightingId: data.get('lightingId') ?? '',
     colorIds: data.getAll('colorIds'), addOnIds: data.getAll('addOnIds'),
     quantity: data.get('quantity') ?? '', neededBy: data.get('neededBy') ?? '',
@@ -25,7 +26,7 @@ function design() {
 
 // Checks the browser can do on its own. The server repeats all of them.
 function problem(current) {
-  if (!current.patternId) return 'Choose a pattern.';
+  if (!current.patternId) return 'Choose a style.';
   if (!current.lightingId) return 'Choose battery or plug-in lighting.';
   if (!current.colorIds.length) return 'Choose at least one color.';
   if (!/^\d+$/.test(current.quantity) || +current.quantity < 1 || +current.quantity > 100)

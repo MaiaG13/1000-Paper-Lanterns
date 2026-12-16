@@ -10,7 +10,7 @@ import { checkDate, checkInteger, sanitizeText, InputError } from '../helpers.js
 export { MAX_QUANTITY };
 export const SHOP_TIME_ZONE = 'America/New_York';
 const DAY = 86400000;
-const types = { pattern: 'pattern', color: 'color', lighting: 'lighting', addOn: 'add-on' };
+const types = { pattern: 'style', color: 'color', lighting: 'lighting', addOn: 'add-on' };
 
 const cents = dollars => Math.round(dollars * 100);
 const dollars = amount => amount / 100;
@@ -72,8 +72,11 @@ export function normalizeDesign(raw = {}) {
   } else if (raw.neededBy !== undefined && raw.neededBy !== '' && raw.neededBy !== null) {
     throw fail('Enter the needed-by date as a real date.');
   }
+  const remote = raw.remote === undefined ? 'No remote' : raw.remote;
+  if (!['Remote', 'No remote'].includes(remote)) throw fail('Choose Remote or No remote.');
   return {
-    patternId: pickId(raw.patternId, 'Choose a pattern.'),
+    remote,
+    patternId: pickId(raw.patternId, 'Choose a style.'),
     colorIds: idList(raw.colorIds, 'Choose valid colors.', 20),
     lightingId: pickId(raw.lightingId, 'Choose battery or plug-in lighting.'),
     addOnIds: idList(raw.addOnIds, 'Choose valid add-ons.', 20),
@@ -129,7 +132,8 @@ export function priceDesign(product, optionDocs, shop, design, today = shopToday
 
   return {
     customization: {
-      productName: product.name, style: product.style, size: product.size,
+      productName: product.name, style: pattern.name, size: product.size,
+      remote: design.remote ?? 'No remote',
       pattern: snapshot(pattern), colors: colors.map(snapshot), lighting: snapshot(lighting),
       addOns: addOns.map(snapshot), giftMessage: design.giftMessage
     },
