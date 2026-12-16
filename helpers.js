@@ -479,14 +479,14 @@ export const checkReview = (review) => {
 // ============================================================
 
 export const checkOptionType = (type) => {
-    let options = ["lighting"];
+    const options = ["pattern", "color", "lighting", "addOn"];
     return checkString(type, "type", {allowedValues: options});
 };
 
 export const checkAllowedSizes = (allowedSizes) => {
     return checkStringArray(allowedSizes, "allowed Sizes", {
         arrayOptions: { allowDuplicates: false },
-        stringOptions: { allowedValues: sizes }
+        stringOptions: { allowedValues: ["Small", "Medium", "Large"] }
     });
 };
 

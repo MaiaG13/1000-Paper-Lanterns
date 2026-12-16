@@ -40,7 +40,8 @@ function groupsForView(groups, selection, product, shop) {
       ? 'Choose 1 to ' + shop.maxColors + '. Each color after the first adds ' + money(shop.extraColorPrice) + '.'
       : group.hint,
     choices: groups[group.key].map(option => ({
-      id: option._id.toString(), name: option.name, available: option.available,
+      id: option._id.toString(), name: option.name, description: option.description !== option.name ? option.description : null,
+      available: option.available,
       checked: option.available && chosen.has(option._id.toString()),
       priceLabel: option.price > 0 ? '+' + money(option.price) : 'Included',
       reason: 'Not available for ' + product.size.toLowerCase() + ' lanterns'

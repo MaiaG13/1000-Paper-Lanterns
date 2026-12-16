@@ -63,7 +63,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Area | Working starting point | Next work |
 | --- | --- | --- |
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
-| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner customization options, settings and bulk discount tiers |
+| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Shop settings and bulk discount tiers |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
@@ -88,3 +88,11 @@ Sign in as the demo owner and open **Products**. Use **Add product** to publish 
 - With JavaScript enabled, select up to four JPEG or PNG photos of up to 3 MB each. The first image is the catalog cover. New uploads replace the gallery. Leave the file picker empty to keep existing photos or select the style illustration to reset the gallery.
 - Uploads use built-in Node and browser APIs. Files are public under `public/uploads/products/` and ignored by Git. Keep that directory with its local database. Replacing a gallery or archiving a product leaves old files on disk.
 - Run `npm run test:accounts` with MongoDB running to check owner permissions, product changes and image uploads in a temporary database.
+
+## Customization options
+
+Sign in as the owner and open **Options**. Add or edit patterns, colors, lighting and add-ons. Choose at least one eligible size. Prices apply per lantern. Enter zero for colors because the builder already applies the shop’s extra-color charge.
+
+Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when a listed size lacks an active pattern, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
+
+Run `npm run test:accounts` to check the owner forms, size restrictions, pricing, stale checkout rejection and saved order snapshots against a temporary local database.

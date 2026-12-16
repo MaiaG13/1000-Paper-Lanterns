@@ -105,3 +105,7 @@ function productImages(images, style) {
       /^\/public\/uploads\/products\/[a-f0-9-]{36}\.(jpg|png)$/.test(path))) throw new InputError('Invalid product image.');
   return images;
 }
+
+export function activeProductSizes() {
+  return products.distinct('size', { isActive: true });
+}

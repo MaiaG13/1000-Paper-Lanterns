@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import ownerProducts from './ownerProducts.js';
 
+import ownerOptions from './ownerOptions.js';
+
 const router = Router();
 router.use('/products', ownerProducts);
-for (const section of ['options', 'settings']) {
-  router.get('/' + section, (req, res) => res.render('notice', {
-    title: 'Manage ' + section, message: 'Owner editing tools are under development.'
-  }));
-}
+router.use('/options', ownerOptions);
+router.get('/settings', (req, res) => res.render('notice', {
+  title: 'Manage settings', message: 'Owner editing tools are under development.'
+}));
 export default router;

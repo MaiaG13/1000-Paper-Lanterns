@@ -1,0 +1,33 @@
+<div class="panel">
+  <a href="/owner/options">← Customization options</a>
+  <h1>{{title}}</h1>
+  {{#if inactive}}<p>Saving changes keeps this option inactive.</p>{{/if}}
+  <form id="option-editor" method="post" action="{{action}}">
+    {{> csrf}}
+    <p role="alert">{{error}}</p>
+    <label>Category
+      <select name="type" required>
+        <option value="">Choose a category</option>
+        {{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </label>
+    <label>Option name <input name="name" required maxlength="80" pattern=".*\S.*" value="{{option.name}}"></label>
+    <label>Description <textarea name="description" required rows="3" maxlength="500">{{option.description}}</textarea></label>
+    <label>Extra price per lantern ($)
+      <input type="number" name="price" step="0.01" min="0" required value="{{option.price}}" aria-describedby="pricing-help">
+    </label>
+    <p class="hint" id="pricing-help">Use 0 for included choices and colors. Shop settings determine the charge for extra colors.</p>
+    <fieldset class="choice-group">
+      <legend>Available sizes</legend>
+      <p class="hint">Choose at least one size.</p>
+      {{#each sizes}}
+        <label class="check"><input type="checkbox" name="allowedSizes" value="{{value}}" {{#if checked}}checked{{/if}}> {{value}}</label>
+      {{/each}}
+    </fieldset>
+    <div class="actions">
+      <button>{{#if editing}}Save changes{{else}}Add option{{/if}}</button>
+      <a href="/owner/options">Cancel</a>
+    </div>
+  </form>
+</div>
+<script src="/public/js/optionEditor.js" defer></script>

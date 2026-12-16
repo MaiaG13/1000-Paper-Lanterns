@@ -11,6 +11,7 @@ if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url))
   throw new Error('Account checks require a local MongoDB server.');
 const database = 'paper_lanterns_accounts_' + randomUUID();
 process.env.DB_NAME = database;
+const { checkOwnerOptions } = await import('./optionChecks.js');
 const { app } = await import('../app.js');
 const { connectDatabase, closeDatabase, users, products } = await import('../config/database.js');
 const { getAddress } = await import('../data/users.js');
@@ -23,10 +24,16 @@ try {
   let cookie = '';
   let token = '';
   async function request(path, status, fields, json = false) {
+    const bodyFields = new URLSearchParams({ _csrf: token });
+    for (const [name, value] of Object.entries(fields ?? {})) {
+      if (Array.isArray(value)) {
+        for (const entry of value) bodyFields.append(name, entry);
+      } else bodyFields.set(name, value);
+    }
     const response = await fetch(base + path, {
       method: fields ? 'POST' : 'GET', redirect: 'manual',
       headers: { cookie, Accept: json ? 'application/json' : 'text/html' },
-      body: fields && new URLSearchParams({ _csrf: token, ...fields })
+      body: fields && bodyFields
     });
     assert.equal(response.status, status, path + ' returned ' + response.status);
     const setCookie = response.headers.get('set-cookie');
@@ -56,6 +63,7 @@ try {
   assert.ok(!profile.includes(customer.hashedPassword));
   await request('/owner/products', 403);
   await request('/owner/products/new', 403, {});
+  await request('/owner/options/new', 403, {});
   await request('/logout', 403, { _csrf: 'bad' });
 
   const path = '/profile/addresses';
@@ -112,6 +120,7 @@ try {
   assert.equal(await products.countDocuments(), 0);
   await request(inventory + '/new', 303, listing);
   const published = await products.findOne({ name: listing.name });
+  await checkOwnerOptions(request, published);
   const editPath = inventory + '/' + published._id;
   const publicPath = '/products/' + published._id;
   assert.match(await request(inventory, 200), /Confirm archive/);
