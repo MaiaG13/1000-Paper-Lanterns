@@ -16,9 +16,9 @@ export async function checkOwnerOptions(request, product) {
   for (const type of ['color', 'lighting', 'addOn']) {
     await request(path + '/new', 303, { ...form, type, name: type, price: '0' });
   }
-  assert.match(await request(path, 200), /No active choice for Medium/);
+  assert.match(await request(path, 200), /No active choice for Small, Medium, Large, Extra Large/);
   await request(path + '/new', 303, form);
-  assert.doesNotMatch(await request(path, 200), /No active choice/);
+  assert.match(await request(path, 200), /No active choice for Small, Large, Extra Large/);
   const ids = Object.fromEntries((await options.find().toArray()).map(o => [o.type, o._id.toString()]));
   const item = path + '/' + ids.pattern;
   assert.match(await request(item + '/edit', 200), /value="Medium" checked/);

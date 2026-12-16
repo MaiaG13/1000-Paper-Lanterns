@@ -1,8 +1,7 @@
 import { products } from '../config/database.js';
-import { checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
+import { styles, sizes, checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
-export const styles = ['Nightlight', 'Shell', 'Centerpiece'];
-export const sizes = ['Small', 'Medium', 'Large'];
+export { styles, sizes };
 export const sorts = {
   '': { label: 'Name (A–Z)', fields: { name: 1 } },
   reverse: { label: 'Name (Z–A)', fields: { name: -1 } },
@@ -104,8 +103,4 @@ function productImages(images, style) {
   if (!Array.isArray(images) || !images.every(path => typeof path === 'string' &&
       /^\/public\/uploads\/products\/[a-f0-9-]{36}\.(jpg|png)$/.test(path))) throw new InputError('Invalid product image.');
   return images;
-}
-
-export function activeProductSizes() {
-  return products.distinct('size', { isActive: true });
 }

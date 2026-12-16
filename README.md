@@ -19,7 +19,7 @@ Open http://127.0.0.1:3000 and choose **Sign in**. Both sample accounts use the 
 | Customer | customer@example.com |
 | Owner | owner@example.com |
 
-**Seeding clears the five application collections** in the selected database. Use a disposable local database. By default this is `paper_lanterns_dev` at `mongodb://127.0.0.1:27017`. The seed also permits `paper_lanterns_test` and a custom local port. It inserts fixed fixtures for all seven statuses, three threads and one completed-order review. The Medium Shell example totals $272 for two. Replace fixtures with validated data functions when those features land.
+**Seeding clears the five application collections** in the selected database. Use a disposable local database. By default this is `paper_lanterns_dev` at `mongodb://127.0.0.1:27017`. The seed also permits `paper_lanterns_test` and a custom local port. It inserts fixed fixtures for all seven statuses, three threads and one completed-order review. The Medium Shell example totals $252 for two. Replace fixtures with validated data functions when those features land.
 
 Configuration lives in `config/index.js`. Export environment variables in your shell to override `MONGO_URL`, `DB_NAME`, `PORT` or `SESSION_SECRET`. The default secret is random per launch. Sessions use development-only memory storage. Keep credentials out of Git.
 
@@ -27,6 +27,12 @@ Configuration lives in `config/index.js`. Export environment variables in your s
 - `npm test` runs unit tests without MongoDB.
 - `npm run test:accounts` runs account and permission checks with a local MongoDB server. It creates and removes a separate database for each run. No seed is needed.
 - `node scripts/smoke.js` checks seeded pages and permissions using a temporary HTTP port. Run after seeding with the same database configuration.
+
+## Updating a previously seeded shop
+
+Run `npm run upgrade:choices` once on an existing database instead of reseeding. The upgrade adds Hanging, Shell, Pointsettia and Flower at $0, deactivates the two original weaves, extends the original all-size choices to Extra Large and updates the two legacy sample product styles. Orders retain their saved designs and totals. New databases get these choices from the seed.
+
+Every product offers Small, Medium, Large and Extra Large in the builder. The listing size is the default selection only. Changing size keeps the same base price and updates which options are available. Checkout saves the chosen size. Both remote choices are free and default to No remote. The selected style is saved in the order’s style field. The existing pattern ID and snapshot fields remain compatible with earlier orders.
 
 ## Accounts and checkout integration
 
@@ -40,10 +46,10 @@ Use **Create account** to register a customer. Passwords require 10 or more char
 
 ## Builder and checkout
 
-Open any lantern and choose **Customize this lantern**, or go to `/builder/<product id>`. Guests can price a design; customers can order it. After seeding, the Medium Shell with Spiral Weave, Ivory, Sea Glass and Gold, plug-in lighting and gift wrap totals **$272 for two**.
+Open any lantern and choose **Customize this lantern**, or go to `/builder/<product id>`. Guests can price a design; customers can order it. After seeding, the Medium Shell with Shell style, Ivory, Sea Glass and Gold, plug-in lighting and gift wrap totals **$252 for two**.
 
 - **Pricing** lives in `data/pricing.js`. `calculatePrice(productId, design)` loads the product, the chosen options and the shop settings, then calls the pure `priceDesign`. Money is computed in cents. Use it for quotes, checkout, Pending-order edits and the seed so every total agrees.
-- **Rules.** One pattern and one lighting choice, 1 to `maxColors` colors, optional add-ons, quantity 1 to 100. Inactive options or options outside the product's `allowedSizes` are rejected, and the builder shows them disabled with the reason. A needed-by date must be after today (shop time, New York); sooner than the product's `leadTimeDays` adds the rush fee. The highest bulk tier the quantity reaches applies, then the rush fee is taken on the discounted subtotal.
+- **Rules.** One style, one lighting choice and a free Remote or No remote selection, 1 to `maxColors` colors, optional add-ons, quantity 1 to 100. Inactive options or options outside the product's `allowedSizes` are rejected, and the builder shows them disabled with the reason. A needed-by date must be after today (shop time, New York); sooner than the product's `leadTimeDays` adds the rush fee. The highest bulk tier the quantity reaches applies, then the rush fee is taken on the discounted subtotal.
 - **Routes** in `routes/builder.js`: `GET /builder/:id`, `POST /builder/:id/quote` (JSON, guests allowed), `POST /builder/:id/order` (customers only) and `GET /builder/placed/:orderId`. `/checkout` redirects to the catalog.
 - **Orders** are created by `placeOrder` in `data/checkout.js` with status Pending, a `PL-#####` number and the first status history entry. Prices, customer IDs and statuses from the browser are ignored. The shipping address is copied from a saved address or a one-time address checked with the profile address rules.
 - **Tests.** `npm test` covers the pricing rules. `node scripts/smoke.js` now also requests a quote, places an order as the customer and confirms the owner cannot order.
@@ -91,9 +97,9 @@ Sign in as the demo owner and open **Products**. Use **Add product** to publish 
 
 ## Customization options
 
-Sign in as the owner and open **Options**. Add or edit patterns, colors, lighting and add-ons. Choose at least one eligible size. Prices apply per lantern. Enter zero for colors because the builder already applies the shop’s extra-color charge.
+Sign in as the owner and open **Options**. Add or edit styles, colors, lighting and add-ons. Choose at least one eligible size. Prices apply per lantern. Enter zero for colors because the builder already applies the shop’s extra-color charge.
 
-Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when a listed size lacks an active pattern, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
+Deactivation removes a choice from new designs. Restore it to make it available again. The owner list warns when any size lacks an active style, color or lighting choice. Customers need all three to order. Existing orders retain their original prices and option details.
 
 Run `npm run test:accounts` to check the owner forms, size restrictions, pricing, stale checkout rejection and saved order snapshots against a temporary local database.
 
