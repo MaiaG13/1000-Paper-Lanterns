@@ -162,3 +162,18 @@ textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; paddin
   .builder { grid-template-columns: 1fr }
   .builder-summary { position: static }
 }
+
+/* Catalog */
+#filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+#filters label:first-child { grid-column: span 2 }
+#catalog-error { color: var(--clay) }
+#results[aria-busy="true"] { opacity: .65 }
+#results .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr)); margin-top: 1rem }
+#results article p { color: var(--muted); margin: .25rem 0 }
+@media (max-width: 60rem) {
+  #filters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 28rem) {
+  #filters { grid-template-columns: minmax(0, 1fr) }
+  #filters label:first-child { grid-column: auto }
+}

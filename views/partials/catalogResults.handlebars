@@ -1,0 +1,17 @@
+<p role="status">{{count}} {{#if single}}lantern{{else}}lanterns{{/if}}</p>
+{{#if count}}
+  <div class="grid">
+    {{#each products}}
+      <article>
+        <a href="/products/{{_id}}">
+          {{#if images.[0]}}<img src="{{images.[0]}}" alt="">{{/if}}
+          <h2>{{name}}</h2>
+        </a>
+        <strong>{{money basePrice}}</strong> · {{leadTimeDays}} days to make
+        <p>{{size}} · {{style}} · {{#if reviewCount}}{{averageRating}} / 5 ({{reviewCount}}){{else}}No reviews yet{{/if}}</p>
+      </article>
+    {{/each}}
+  </div>
+{{else}}
+  <p>No lanterns match these filters. Try a wider price range or clear the filters.</p>
+{{/if}}

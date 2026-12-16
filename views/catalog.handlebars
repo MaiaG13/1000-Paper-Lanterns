@@ -1,18 +1,27 @@
 <h1>{{title}}</h1>
-<form class="filters" id="filters" action="/products">
-  <label>Search <input name="q" type="search" maxlength="80" value="{{query.q}}"></label>
-  <label>Style <select name="style"><option value="">All styles</option><option>Nightlight</option><option>Shell</option><option>Centerpiece</option></select></label>
-  <label>Size <select name="size"><option value="">All sizes</option><option>Small</option><option>Medium</option><option>Large</option></select></label>
+<form class="filters" id="filters" action="/products" method="get">
+  <label>Search <input name="q" type="search" maxlength="80" value="{{query.q}}" placeholder="Name or description"></label>
+  <label>Style
+    <select name="style">
+      <option value="">All styles</option>
+      {{#each styles}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+    </select>
+  </label>
+  <label>Size
+    <select name="size">
+      <option value="">All sizes</option>
+      {{#each sizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+    </select>
+  </label>
+  <label>Min price ($) <input type="number" min="0" step=".01" name="minPrice" value="{{query.minPrice}}"></label>
   <label>Max price ($) <input type="number" min="0" step=".01" name="maxPrice" value="{{query.maxPrice}}"></label>
-  <label>Sort <select name="sort"><option value="">Name</option><option value="asc">Lowest price</option><option value="desc">Highest price</option></select></label>
-  <button>Apply</button><a href="/products">Reset</a>
+  <label>Sort by
+    <select name="sort">
+      {{#each sorts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  <div class="actions"><button>Apply filters</button><a href="/products" id="clear">Reset</a></div>
 </form>
-<section class="grid" id="results" aria-label="Catalog results" aria-live="polite">
-  {{#each products}}
-    <article>
-      <a href="/products/{{_id}}"><img src="{{images.[0]}}" alt=""><h2>{{name}}</h2></a>
-      <strong>{{money basePrice}}</strong> · {{leadTimeDays}} days to make
-    </article>
-  {{else}}<p>No lanterns found.</p>{{/each}}
-</section>
+<p id="catalog-error" role="alert"></p>
+<section id="results" aria-label="Catalog results" aria-live="polite">{{> catalogResults}}</section>
 <script src="/public/js/catalog.js" defer></script>

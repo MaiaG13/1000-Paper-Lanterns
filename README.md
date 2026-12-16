@@ -63,7 +63,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Area | Working starting point | Next work |
 | --- | --- | --- |
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
-| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner forms, create/edit/archive, tiers, image handling and remaining filters |
+| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner forms, create/edit/archive, tiers and image handling |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
@@ -75,3 +75,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 - Sanitize plain text with sanitizeText and render with escaped Handlebars expressions or textContent. Only the layout inserts rendered body HTML. Never trust role, price or customer ID from a form.
 - Use orderScope for every order read and write. Close threads on Completed, Cancelled or Rejected. Require one review per completed order from its customer. Confirm the course upload library policy before adding photo storage.
 - Use views/layouts/main.handlebars and public/css/main.css. Use .grid for responsive columns, .filters for form rows and .button for action links. Label inputs, preserve keyboard navigation and use descriptive image alternatives.
+
+## Catalog
+
+Search product names and descriptions, combine style and size with inclusive base price limits, or sort by name, price, rating, production time or newest first. Only active products appear. The URL preserves the filters for sharing. With JavaScript disabled, use **Apply filters** for the same results.
