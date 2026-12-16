@@ -177,3 +177,27 @@ textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; paddin
   #filters { grid-template-columns: minmax(0, 1fr) }
   #filters label:first-child { grid-column: auto }
 }
+
+/* Product details */
+.product-detail { align-items: start; gap: clamp(1.5rem, 5vw, 4rem) }
+.product-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem }
+.product-photos > :first-child { grid-column: 1 / -1 }
+.product-photos img { max-width: none }
+.product-detail .kicker { margin-top: 0 }
+.product-facts { margin: 1.5rem 0; border-top: 1px solid var(--line) }
+.product-facts div { display: flex; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--line) }
+.product-facts dd { margin-left: 1rem; font-weight: 600 }
+#reviews { border-top: 1px solid var(--line) }
+#reviews article { margin: 1rem 0; padding: 1.25rem; background: var(--paper); border-radius: .8rem }
+
+/* Owner inventory */
+.inventory-item { display: grid; grid-template-columns: 8rem 1fr auto; align-items: center; gap: 1.25rem; padding: 1.4rem 0; border-top: 1px solid var(--line) }
+.inventory-item h2 { margin: .35rem 0 }
+.inventory-item p { margin: .25rem 0 }
+.inventory-item img { aspect-ratio: 4 / 3; object-fit: cover }
+.inventory-item details { max-width: 15rem }
+.product-editor textarea { font: inherit; font-weight: 400; resize: vertical; padding: .7rem; border: 1px solid #998671; border-radius: .45rem; width: 100% }
+@media (max-width: 48rem) {
+  .inventory-item { grid-template-columns: 5rem minmax(0,1fr) }
+  .inventory-item .actions { grid-column: 1 / -1 }
+}

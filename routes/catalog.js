@@ -19,6 +19,12 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res, next) => {
   const product = await getProduct(req.params.id);
   if (!product) return next();
-  res.render('product', { title: product.name, product });
+  res.render('product', {
+    title: product.name, product,
+    photos: product.images.map((src, i) => ({ src, number: i + 1 })),
+    rating: product.averageRating.toFixed(1),
+    oneDay: product.leadTimeDays === 1,
+    oneReview: product.reviewCount === 1
+  });
 });
 export default router;

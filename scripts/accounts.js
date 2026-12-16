@@ -1,5 +1,6 @@
 // Use a fresh database for this run. Never reset the team's collections.
 import assert from 'node:assert/strict';
+import { unlink } from 'node:fs/promises';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { MongoClient } from 'mongodb';
@@ -11,7 +12,7 @@ if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url))
 const database = 'paper_lanterns_accounts_' + randomUUID();
 process.env.DB_NAME = database;
 const { app } = await import('../app.js');
-const { connectDatabase, closeDatabase, users } = await import('../config/database.js');
+const { connectDatabase, closeDatabase, users, products } = await import('../config/database.js');
 const { getAddress } = await import('../data/users.js');
 const server = app.listen(0, '127.0.0.1');
 
@@ -54,6 +55,7 @@ try {
   const profile = await request('/profile', 200);
   assert.ok(!profile.includes(customer.hashedPassword));
   await request('/owner/products', 403);
+  await request('/owner/products/new', 403, {});
   await request('/logout', 403, { _csrf: 'bad' });
 
   const path = '/profile/addresses';
@@ -101,6 +103,53 @@ try {
 
   await users.updateOne({ _id: customer._id }, { $set: { role: 'owner' } });
   await request('/owner/options', 200);
+  const inventory = '/owner/products';
+  await request(inventory + '/new', 200);
+  const listing = { name: 'Gold lantern', description: 'A gold shell', style: 'Shell',
+    size: 'Medium', basePrice: '95', shippingPrice: '12', leadTimeDays: '14' };
+  await request(inventory + '/new', 403, { ...listing, _csrf: 'wrong' });
+  assert.match(await request(inventory + '/new', 400, { ...listing, basePrice: '-1' }), /Gold lantern/);
+  assert.equal(await products.countDocuments(), 0);
+  await request(inventory + '/new', 303, listing);
+  const published = await products.findOne({ name: listing.name });
+  const editPath = inventory + '/' + published._id;
+  const publicPath = '/products/' + published._id;
+  assert.match(await request(inventory, 200), /Confirm archive/);
+  assert.match(await request(editPath + '/edit', 200), /value="Medium" selected/);
+  await request(publicPath, 200);
+  await request(editPath + '/archive', 303, {});
+  await request(publicPath, 404);
+  await request('/builder/' + published._id, 404);
+  assert.doesNotMatch(await request('/products', 200), /Gold lantern/);
+  await request(editPath + '/edit', 303, { ...listing, basePrice: '98', isActive: 'true', reviews: 'invalid' });
+  await request(publicPath, 404);
+  await request(editPath + '/restore', 303, {});
+  const updated = await products.findOne({ _id: published._id });
+  assert.equal(updated.basePrice, 98);
+  assert.deepEqual(updated.reviews, []);
+  assert.deepEqual(updated.createdAt, published.createdAt);
+  await request(publicPath, 200);
+  const upload = async bytes => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(listing)) form.set(key, value);
+    form.append('photos', new Blob([bytes], { type: 'image/png' }), 'sample.png');
+    return fetch(base + editPath + '/edit', {
+      method: 'POST', headers: { cookie, 'X-CSRF-Token': token }, body: form
+    });
+  };
+  assert.equal((await upload('invalid')).status, 400);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  assert.equal((await upload(png)).status, 200);
+  const photo = (await products.findOne({ _id: published._id })).images[0];
+  assert.match(photo, /^\/public\/uploads\/products\/[a-f0-9-]{36}\.png$/);
+  try {
+    assert.ok((await request(publicPath, 200)).includes('src="' + photo + '"'));
+    assert.deepEqual(Buffer.from(await (await fetch(base + photo)).arrayBuffer()), png);
+    await request(editPath + '/edit', 303, { ...listing, artwork: 'yes' });
+    assert.deepEqual((await products.findOne({ _id: published._id })).images, ['/public/images/Shell.svg']);
+  } finally {
+    await unlink(photo.slice(1));
+  }
   await users.updateOne({ _id: customer._id }, { $set: { role: 'customer' } });
   await request('/owner/options', 403);
   await users.deleteOne({ _id: customer._id });

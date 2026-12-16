@@ -63,7 +63,7 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 | Area | Working starting point | Next work |
 | --- | --- | --- |
 | Accounts | Registration, login, sessions, role checks, profile, addresses and CSRF protection | Use the saved address lookup at checkout and include the CSRF token in new forms |
-| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner forms, create/edit/archive, tiers and image handling |
+| Catalog | routes/catalog.js, routes/owner.js, data/products.js, customizationOptions.js and shopSettings.js | Owner customization options, settings and bulk discount tiers |
 | Builder | Builder page, live AJAX quotes, rush and bulk pricing, checkout with saved or one-time addresses, order confirmation | Order edits (Workflow) should re-price with `calculatePrice` |
 | Workflow | routes/orders.js and data/orders.js show scoped orders and history | Status rules, dashboard filters, tracking, edits, cancellation and reorder |
 | Messages and reviews | data/messages.js, data/reviews.js and views/partials show threads, unread counts and ratings | AJAX send/read, verified review CRUD, photo uploads and aggregate updates |
@@ -79,3 +79,12 @@ Run the checks before pushing. Use `git push -u origin HEAD` and request a teamm
 ## Catalog
 
 Search product names and descriptions, combine style and size with inclusive base price limits, or sort by name, price, rating, production time or newest first. Only active products appear. The URL preserves the filters for sharing. With JavaScript disabled, use **Apply filters** for the same results.
+
+## Owner product management
+
+Sign in as the demo owner and open **Products**. Use **Add product** to publish a listing. Select **Edit** to change a product’s name, description, style, size, base price, shipping per lantern or production time. The builder uses the saved values for future quotes. Existing order snapshots and product reviews stay intact.
+
+- **Archive** requires confirmation and hides a product from the catalog, detail page and builder. Edit an archived listing without publishing it. Choose **Restore** to make it public again.
+- With JavaScript enabled, select up to four JPEG or PNG photos of up to 3 MB each. The first image is the catalog cover. New uploads replace the gallery. Leave the file picker empty to keep existing photos or select the style illustration to reset the gallery.
+- Uploads use built-in Node and browser APIs. Files are public under `public/uploads/products/` and ignored by Git. Keep that directory with its local database. Replacing a gallery or archiving a product leaves old files on disk.
+- Run `npm run test:accounts` with MongoDB running to check owner permissions, product changes and image uploads in a temporary database.

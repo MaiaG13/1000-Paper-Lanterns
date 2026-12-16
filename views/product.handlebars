@@ -1,10 +1,30 @@
-<div class="grid">
-  <img src="{{product.images.[0]}}" alt="{{title}} illustration">
+<a href="/products">← Back to catalog</a>
+<div class="grid product-detail">
+  <div class="product-photos">
+    {{#each photos}}
+      <a href="{{src}}"><img src="{{src}}" alt="{{../title}}, view {{number}}" {{#unless @first}}loading="lazy"{{/unless}}></a>
+    {{else}}
+      <p class="empty">No product photos yet.</p>
+    {{/each}}
+  </div>
   <div>
+    <p class="kicker">{{product.size}} · {{product.style}}</p>
     <h1>{{title}}</h1>
+    <a href="#reviews">
+      {{#if product.reviewCount}}
+        {{rating}} / 5 · {{product.reviewCount}} {{#if oneReview}}review{{else}}reviews{{/if}}
+      {{else}}No reviews yet{{/if}}
+    </a>
     <p>{{product.description}}</p>
-    <p>{{money product.basePrice}} · {{product.leadTimeDays}} days to make</p>
+    <dl class="product-facts">
+      <div><dt>Base price</dt><dd>{{money product.basePrice}}</dd></div>
+      <div><dt>Shipping per lantern</dt><dd>{{money product.shippingPrice}}</dd></div>
+      <div><dt>Time to make</dt><dd>{{product.leadTimeDays}} {{#if oneDay}}day{{else}}days{{/if}}</dd></div>
+    </dl>
     <a class="button" href="/builder/{{product._id}}">Customize this lantern</a>
+    <p>Choose colors, patterns and lighting to see your total.</p>
   </div>
 </div>
-{{> reviews product}}
+<section id="reviews" aria-label="Customer reviews">
+  {{> reviews product}}
+</section>

@@ -1,0 +1,37 @@
+<div class="section-heading">
+  <h1>{{title}}</h1>
+  <a class="button" href="/owner/products/new">Add product</a>
+</div>
+{{#if message}}<p role="status" class="tag">{{message}}</p>{{/if}}
+<p>Active products appear in the catalog. Archiving hides a product and keeps its reviews and past orders.</p>
+{{#each products}}
+  <article class="inventory-item">
+    <img src="{{images.[0]}}" alt="">
+    <div>
+      <span class="tag">{{#if isActive}}Active{{else}}Archived{{/if}}</span>
+      <h2>{{name}}</h2>
+      <p>{{style}} · {{size}} · {{money basePrice}} + {{money shippingPrice}} shipping</p>
+    </div>
+    <div class="actions">
+      {{#if isActive}}<a href="/products/{{_id}}" aria-label="View {{name}}">View</a>{{/if}}
+      <a class="button secondary" href="/owner/products/{{_id}}/edit" aria-label="Edit {{name}}">Edit</a>
+      {{#if isActive}}
+        <details>
+          <summary aria-label="Archive {{name}}">Archive</summary>
+          <form method="post" action="/owner/products/{{_id}}/archive">
+            {{> csrf}}
+            <p>Hide {{name}} from the catalog?</p>
+            <button>Confirm archive</button>
+          </form>
+        </details>
+      {{else}}
+        <form method="post" action="/owner/products/{{_id}}/restore">
+          {{> csrf}}
+          <button aria-label="Restore {{name}}">Restore</button>
+        </form>
+      {{/if}}
+    </div>
+  </article>
+{{else}}
+  <p class="empty">Add your first product to start the catalog.</p>
+{{/each}}

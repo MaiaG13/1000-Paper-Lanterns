@@ -47,7 +47,13 @@ try {
   assert.match(cards, /Small Nightlight/);
   assert.doesNotMatch(cards, /<html|Medium Shell/);
   assert.equal((await fetch(base + '/products?minPrice=5&maxPrice=1')).status, 400);
-  await page('/products/' + product._id, /Sam S\./);
+  const detail = await fetch(base + '/products/' + product._id);
+  assert.equal(detail.status, 200);
+  const html = await detail.text();
+  assert.match(html, /Sam S\./);
+  assert.match(html, /Shipping per lantern<\/dt><dd>\$12\.00/);
+  assert.match(html, /14 days/);
+  assert.ok(html.includes('href="/builder/' + product._id + '"'));
   await page('/builder/' + product._id, /Spiral Weave/);
   for (const role of ['customer', 'owner']) {
     const form = await fetch(base + '/login');

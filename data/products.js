@@ -1,5 +1,5 @@
 import { products } from '../config/database.js';
-import { checkId, checkPrice, checkString, InputError } from '../helpers.js';
+import { checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError } from '../helpers.js';
 
 export const styles = ['Nightlight', 'Shell', 'Centerpiece'];
 export const sizes = ['Small', 'Medium', 'Large'];
@@ -54,4 +54,54 @@ export function getProduct(id) {
   return products.findOne({ _id: checkId(id), isActive: true });
 }
 
-// TODO Owner createProduct(input), updateProduct(id, input), archiveProduct(id).
+export function listOwnerProducts() {
+  return products.find({}, { projection: { reviews: 0 } })
+    .collation({ locale: 'en', strength: 2 }).sort({ isActive: -1, name: 1, _id: 1 }).toArray();
+}
+
+export function getOwnerProduct(id) {
+  return products.findOne({ _id: checkId(id) }, { projection: { reviews: 0 } });
+}
+
+// Keep review aggregates, publication state and order history out of the edit form.
+export function productFields(input) {
+  const { style, size } = input;
+  if (!styles.includes(style)) throw new InputError('Choose a listed style.');
+  if (!sizes.includes(size)) throw new InputError('Choose a listed size.');
+  const name = sanitizeText(checkString(input.name, 'Product name', 100), 100);
+  const description = sanitizeText(checkString(input.description, 'Description', 2000));
+  const basePrice = checkPrice(input.basePrice);
+  const shippingPrice = checkPrice(input.shippingPrice);
+  if (basePrice === 0) throw new InputError('Base price must be greater than zero.');
+  const leadTimeDays = checkInteger(input.leadTimeDays, 1, 365);
+  return { name, description, style, size, basePrice, shippingPrice, leadTimeDays };
+}
+
+export async function createProduct(input, images) {
+  const fields = productFields(input);
+  const result = await products.insertOne({
+    ...fields, images: productImages(images, fields.style), isActive: true,
+    reviews: [], reviewCount: 0, averageRating: 0, createdAt: new Date()
+  });
+  return result.insertedId;
+}
+
+export async function updateProduct(id, input, images) {
+  const fields = productFields(input);
+  if (images !== undefined) fields.images = productImages(images, fields.style);
+  const result = await products.updateOne({ _id: checkId(id) }, { $set: fields });
+  return result.matchedCount === 1;
+}
+
+export async function setProductActive(id, isActive) {
+  if (typeof isActive !== 'boolean') throw new InputError('Invalid product status.');
+  const result = await products.updateOne({ _id: checkId(id) }, { $set: { isActive } });
+  return result.matchedCount === 1;
+}
+
+function productImages(images, style) {
+  if (images === undefined || (Array.isArray(images) && !images.length)) return ['/public/images/' + style + '.svg'];
+  if (!Array.isArray(images) || !images.every(path => typeof path === 'string' &&
+      /^\/public\/uploads\/products\/[a-f0-9-]{36}\.(jpg|png)$/.test(path))) throw new InputError('Invalid product image.');
+  return images;
+}
