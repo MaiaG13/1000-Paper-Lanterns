@@ -418,13 +418,13 @@ export const checkShippingAddress = (shippingAddress) => {
 export const styles = ["Hanging", "Shell", "Pointsettia", "Flower"];
 
 export const checkStyle = (style) => {
-    return checkString(style, "style", {allowedValues: styles});
+    return checkString(style, "style", { max: 80, regex: /^[\p{L}\p{N}][\p{L}\p{N} .&'’-]*$/u });
 };
 
 export const sizes = ["Small", "Medium", "Large", "Extra Large"];
 
 export const checkSize = (size) => {
-    return checkString(size, "size", {allowedValues: sizes});
+    return checkString(size, "size", { max: 40, regex: /^[\p{L}\p{N}][\p{L}\p{N} .&'’-]*$/u });
 };
 
 const validatePrice = (price, varName, {
@@ -484,10 +484,8 @@ export const checkOptionType = (type) => {
 };
 
 export const checkAllowedSizes = (allowedSizes) => {
-    return checkStringArray(allowedSizes, "allowed Sizes", {
-        arrayOptions: { allowDuplicates: false },
-        stringOptions: { allowedValues: sizes }
-    });
+    const validated = checkArray(allowedSizes).map(checkSize);
+    return checkArray(validated, "allowedSizes", {allowDuplicates: false});
 };
 
 export const checkSelectedOption = (option) => {

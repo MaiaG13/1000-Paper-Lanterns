@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getProduct, sizes } from '../data/products.js';
+import { getProduct, listProducts, sizes } from '../data/products.js';
 import { getSettings } from '../data/shopSettings.js';
 import { getProfile } from '../data/users.js';
 import { getOrder } from '../data/orders.js';
@@ -69,7 +69,9 @@ function tierText(shop) {
  * { action, back, orderNumber, owner, customerId, submitLabel, title }.
  */
 export async function renderBuilder(req, res, product, raw = null, error = '', edit = null) {
-  const size = sizes.includes(raw?.size) ? raw.size : product.size;
+  const activeProducts = await listProducts();
+  const builderSizes = [...new Set([...sizes, ...activeProducts.map(p => p.size)])];
+  const size = builderSizes.includes(raw?.size) ? raw.size : product.size;
   const [groups, shop] = await Promise.all([getBuilderOptions(size), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
   const selection = currentSelection(groups, raw, product);
@@ -106,11 +108,12 @@ export async function renderBuilder(req, res, product, raw = null, error = '', e
   res.render('builder', {
     title: edit?.title ?? 'Design your ' + product.name, product, shop, summary, quoteError, error, values, edit,
     withRemote: raw?.remote === 'Remote',
-    sizes: sizes.map(value => ({ value, selected: value === size })),
+    sizes: builderSizes.map(value => ({ value, selected: value === size })),
     groups: groupsForView(groups, selection, size), tiers: tierText(shop),
     minDate: isoDate(new Date(shopToday().getTime() + 86400000)), maxQuantity: MAX_QUANTITY,
     canOrder: user?.role === 'customer' || Boolean(edit), addresses, newAddress
   });
+
 }
 
 const joinNames = items => items.map(item => item.name).join(', ');

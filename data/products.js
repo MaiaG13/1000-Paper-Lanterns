@@ -99,7 +99,11 @@ export async function setProductActive(id, isActive) {
 }
 
 function productImages(images, style) {
-  if (images === undefined || (Array.isArray(images) && !images.length)) return ['/public/images/' + style + '.svg'];
+  if (images === undefined || (Array.isArray(images) && !images.length))
+  {
+    const artwork = styles.includes(style) ? style : 'lantern';
+    return ['/public/images/' + artwork + '.svg'];
+  }
   if (!Array.isArray(images) || !images.every(path => typeof path === 'string' &&
       /^\/public\/uploads\/products\/[a-f0-9-]{36}\.(jpg|png)$/.test(path))) throw new InputError('Invalid product image.');
   return images;

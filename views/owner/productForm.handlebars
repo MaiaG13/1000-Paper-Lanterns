@@ -13,17 +13,21 @@
     </label>
     <div class="pair">
       <label>Style
-        <select name="style" required>
-          <option value="">Choose style</option>
-          {{#each styles}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
-        </select>
+        <input name="style" list="product-styles" value="{{product.style}}" required maxlength="80">
       </label>
-      <label>Default size
-        <select name="size" required>
-          <option value="">Choose size</option>
-          {{#each sizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
-        </select>
+      <datalist id="product-styles">
+        {{#each styles}}
+          <option value="{{this}}"></option>
+        {{/each}}
+      </datalist>
+      <label>Size
+        <input name="size" list="product-sizes" value="{{product.size}}" required maxlength="40">
       </label>
+      <datalist id="product-sizes">
+        {{#each sizes}}
+          <option value="{{this}}"></option>
+        {{/each}}
+      </datalist>
     </div>
     <div class="pair">
       <label>Base price ($) <input type="number" name="basePrice" required min="0.01" step="0.01" value="{{product.basePrice}}"></label>

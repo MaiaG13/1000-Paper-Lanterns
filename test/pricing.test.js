@@ -159,7 +159,7 @@ test('selecting Small prices and returns the Small Shell listing', async t => {
 });
 
 test('invalid sizes are rejected', () => {
-  for (const size of ['Custom', '', null, ['Small', 'Large']])
+  for (const size of ['<bad>', '', null, ['Small', 'Large']])
   {
     assert.throws(() => design({ size }));
   }

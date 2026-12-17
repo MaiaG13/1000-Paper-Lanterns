@@ -25,7 +25,8 @@ router.get('/', async (req, res) => {
   }
   res.render('catalog', {
     title: 'Paper lanterns', query, ...results,
-    styles: choices(styles, query.style), sizes: choices(sizes, query.size),
+    styles: choices([...new Set(activeProducts.map(p => p.style))].sort(), query.style),
+    sizes: choices([...new Set(activeProducts.map(p => p.size))].sort(), query.size),
     sorts: Object.entries(sorts).map(([value, { label }]) => ({ value, label, selected: value === query.sort }))
   });
 });

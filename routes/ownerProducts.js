@@ -19,13 +19,15 @@ router.get('/', async (req, res) => {
   });
 });
 
-function editor(res, current, product = current ?? {}, error) {
-  const choices = (values, selected) => values.map(value => ({ value, selected: value === selected }));
+async function editor(res, current, product = current ?? {}, error) {
+  const listings = await listOwnerProducts();
+  const styleSuggestions = [...new Set([...styles,...listings.map(p => p.style)])];
+  const sizeSuggestions = [...new Set([...sizes,...listings.map(p => p.size)])];
   return res.status(error ? 400 : 200).render('owner/productForm', {
     title: current ? 'Edit product' : 'Add product',
     editing: Boolean(current), archived: current?.isActive === false,
     action: current ? base + '/' + current._id + '/edit' : base + '/new',
-    styles: choices(styles, product.style), sizes: choices(sizes, product.size),
+    styles: styleSuggestions, sizes: sizeSuggestions,
     images: current?.images, product, error
   });
 }
@@ -34,7 +36,7 @@ router.get('/new', (req, res) => editor(res, null));
 router.get('/:id/edit', async (req, res, next) => {
   const current = await getOwnerProduct(req.params.id);
   if (!current) return next();
-  editor(res, current);
+  await editor(res, current);
 });
 
 async function save(req, res, next) {

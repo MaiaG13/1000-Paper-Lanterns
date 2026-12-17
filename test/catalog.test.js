@@ -17,7 +17,7 @@ test('search treats pattern characters as literal text', () => {
 });
 
 test('rejects invalid filters and duplicate query parameters', () => {
-  for (const query of [{ style: 'Other' }, { size: ['Medium'] }, { q: ['a', 'b'] },
+  for (const query of [{ style: '<bad>' }, { size: ['Medium'] }, { q: ['a', 'b'] },
     { sort: '__proto__' }, { sort: 'constructor' }, { minPrice: -1 }, { maxPrice: '1.234' },
     { minPrice: '20', maxPrice: '10' }, { q: 'a'.repeat(81) }]) {
     assert.throws(() => catalogQuery(query), InputError);

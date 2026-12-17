@@ -131,7 +131,7 @@ try {
   const editPath = inventory + '/' + published._id;
   const publicPath = '/products/' + published._id;
   assert.match(await request(inventory, 200), /Confirm archive/);
-  assert.match(await request(editPath + '/edit', 200), /value="Medium" selected/);
+  assert.match(await request(editPath + '/edit', 200),  /<input\b[^>]*\bname="size"[^>]*\bvalue="Medium"/);
   await request(publicPath, 200);
   await request(editPath + '/archive', 303, {});
   await request(publicPath, 404);

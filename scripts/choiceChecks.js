@@ -19,8 +19,8 @@ export async function checkChoiceUpgrade() {
   assert.equal(converted.basePrice, 38);
   assert.equal((await options.findOne({ _id: old.insertedId })).isActive, false);
   const xl = await getBuilderOptions('Extra Large');
-  assert.deepEqual(xl.pattern.filter(o => o.available).map(o => o.name).sort(),
-    ['Flower', 'Hanging', 'Pointsettia', 'Shell']);
+  assert.deepEqual(xl.pattern.filter(o => o.available).map(o => o.name), ['Shell']);
+  assert.deepEqual(xl.pattern.find(o => o.name === 'Shell').allowedSizes, ['Medium']);
   assert.ok(xl.lighting.find(o => o._id.equals(light.insertedId)).available);
   assert.deepEqual(await orders.find().sort({ _id: 1 }).toArray(), before);
 }

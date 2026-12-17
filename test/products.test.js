@@ -17,7 +17,7 @@ test('product fields sanitize text and exclude protected properties', () => {
 });
 
 test('reject invalid products before saving', () => {
-  for (const invalid of [{ name: ' ' }, { description: '<script>x</script>' }, { size: 'Tiny' },
+  for (const invalid of [{ name: ' ' }, { description: '<script>x</script>' }, { size: '<bad>' },
     { style: ['Shell'] }, { basePrice: '0' }, { basePrice: '0.001' }, { shippingPrice: -1 },
     { leadTimeDays: 0 }, { leadTimeDays: '2.5' }, { leadTimeDays: 366 }]) {
     assert.throws(() => productFields({ ...form, ...invalid }), InputError);

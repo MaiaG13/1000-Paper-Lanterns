@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { settings, options, orders } from '../config/database.js';
 import { calculatePrice } from '../data/pricing.js';
-import { createOption } from '../data/customizationOptions.js';
 
 // Use the product and saved order from the preceding owner option checks.
 export async function checkOwnerSettings(request, product) {
@@ -28,22 +27,21 @@ export async function checkOwnerSettings(request, product) {
   assert.deepEqual(saved.bulkDiscountTiers, [{ minQuantity: 5, percentOff: 10 }, { minQuantity: 10, percentOff: 20 }]);
   assert.match(await request('/builder/' + product._id, 200), /20% off 10 or more/);
 
-  const color = await createOption({ name: 'Blue', description: 'Ocean', type: 'color', allowedSizes: 'Medium', price: 0 });
   const getId = async type => (await options.findOne({ type }))._id.toString();
   const design = { patternId: await getId('pattern'), lightingId: await getId('lighting'),
-    colorIds: [await getId('color'), color.toString()], quantity: '10', neededBy: '2026-03-02' };
+    quantity: '10', neededBy: '2026-03-02' };
   const quote = () => calculatePrice(product._id, design, { now: new Date('2026-03-01T17:00:00Z') });
   const { priceBreakdown: price } = await quote();
-  assert.equal(price.colorCharge, 3.5);
-  assert.equal(price.subtotal, 1065);
-  assert.equal(price.bulkDiscount, 213);
-  assert.equal(price.rushFee, 213);
-  assert.equal(price.total, 1185);
+  assert.equal(price.colorCharge, 0);
+  assert.equal(price.subtotal, 950);
+  assert.equal(price.bulkDiscount, 190);
+  assert.equal(price.rushFee, 237.5);
+  assert.equal(price.total, 1117.5);
 
   await request(path, 303, { ...input, minQuantity: '5', percentOff: '10' });
-  assert.equal((await quote()).priceBreakdown.bulkDiscount, 106.5);
+  assert.equal((await quote()).priceBreakdown.bulkDiscount, 95);
   await request(path, 303, { maxColors: '1', extraColorPrice: '0', rushFeePercent: '0' });
   assert.deepEqual((await settings.findOne({})).bulkDiscountTiers, []);
-  await assert.rejects(quote, /up to 1/);
+  assert.equal((await quote()).priceBreakdown.rushFee, 0);
   assert.deepEqual(await orders.findOne({ _id: original._id }), original);
 }

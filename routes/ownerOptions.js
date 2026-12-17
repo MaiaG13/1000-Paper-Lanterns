@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { InputError } from '../helpers.js';
-import { sizes } from '../data/products.js';
+import { listProducts, sizes } from '../data/products.js';
 import {
   listOwnerOptions, getOwnerOption, createOption, updateOption, setOptionActive
 } from '../data/customizationOptions.js';
@@ -28,14 +28,16 @@ router.get('/', async (req, res) => {
   res.render('owner/options', { title: 'Customization options', groups, message: notices.get(req.query.done) });
 });
 
-function editor(res, current, input = current ?? {}, error) {
+async function editor(res, current, input = current ?? {}, error) {
   const selected = [].concat(input.allowedSizes ?? []);
+  const activeProducts = await listProducts();
+  const availableSizes = [...new Set([...sizes, ...activeProducts.map(p => p.size), ...selected])];
   res.status(error ? 400 : 200).render('owner/optionForm', {
     title: current ? 'Edit option' : 'Add option', option: input, error,
     action: current ? base + '/' + current._id + '/edit' : base + '/new',
     editing: Boolean(current), inactive: current?.isActive === false,
     types: Object.entries(categories).map(([value, label]) => ({ value, label, selected: value === input.type })),
-    sizes: sizes.map(value => ({ value, checked: selected.includes(value) }))
+    sizes: availableSizes.map(value => ({ value, checked: selected.includes(value) }))
   });
 }
 
@@ -43,7 +45,7 @@ router.get('/new', (req, res) => editor(res, null, { type: req.query.type, price
 router.get('/:id/edit', async (req, res, next) => {
   const current = await getOwnerOption(req.params.id);
   if (!current) return next();
-  editor(res, current);
+  await editor(res, current);
 });
 
 router.post(['/new', '/:id/edit'], async (req, res, next) => {

@@ -23,7 +23,7 @@ test('each builder category supports a single eligible size', () => {
 test('reject invalid prices, categories, text and sizes', () => {
   for (const invalid of [{ type: 'color' }, { type: 'size' }, { price: '-1' }, { price: '0.005' },
     { name: ' ' }, { description: '<script>x</script>' }, { allowedSizes: [] }, { allowedSizes: undefined },
-    { allowedSizes: ['Medium', 'Medium'] }, { allowedSizes: 'Custom' }]) {
+    { allowedSizes: ['Medium', 'Medium'] }, { allowedSizes: '<bad>' }]) {
     assert.throws(() => optionFields({ ...form, ...invalid }), InputError);
   }
 });
