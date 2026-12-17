@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { InputError } from '../helpers.js';
-import { listProducts, sizes } from '../data/products.js';
+import { listOwnerProducts, listProducts, sizes } from '../data/products.js';
 import {
   listOwnerOptions, getOwnerOption, createOption, updateOption, setOptionActive
 } from '../data/customizationOptions.js';
+import { getSettings, setSizeActive } from '../data/shopSettings.js';
 
 const router = Router();
 const base = '/owner/options';
@@ -15,6 +16,10 @@ const notices = new Map([
 
 router.get('/', async (req, res) => {
   const options = await listOwnerOptions();
+  const listings = await listOwnerProducts();
+  const shop = await getSettings();
+  const inactiveSizes = shop?.inactiveSizes ?? [];
+  const sizeRows = [...new Set([...sizes, ...listings.map(p => p.size), ...inactiveSizes])].map(size => ({name: size, isActive: !inactiveSizes.includes(size)}));
   const groups = Object.entries(categories).map(([type, label]) => {
     const items = options.filter(item => item.type === type);
     // A design needs a style, lighting and at least one color. Add-ons are optional.
@@ -25,6 +30,7 @@ router.get('/', async (req, res) => {
       items: items.map(item => ({ ...item, sizes: item.allowedSizes.join(', '), color: type === 'color' }))
     };
   });
+  groups.push({ type: 'sizes', label: 'Sizes', missing: '', items: sizeRows, isSizeGroup: true });
   res.render('owner/options', { title: 'Customization options', groups, message: notices.get(req.query.done) });
 });
 
@@ -63,6 +69,13 @@ router.post(['/new', '/:id/edit'], async (req, res, next) => {
     return editor(res, current, input, error.message);
   }
   res.redirect(303, base + '?done=' + (current ? 'edited' : 'created'));
+});
+
+router.post('/sizes/:action', async (req, res, next) => {
+  const { action } = req.params;
+  if (!['deactivate', 'restore'].includes(action)) return next();
+  if(!await setSizeActive(req.body?.size, action === 'restore')) return next();
+  res.redirect(303, '/owner/options#sizes');
 });
 
 for (const action of ['deactivate', 'restore']) {

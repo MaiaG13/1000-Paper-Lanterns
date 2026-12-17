@@ -6,6 +6,19 @@
 </nav>
 {{#each groups}}
   <section class="option-group" id="{{type}}">
+    {{#if isSizeGroup}}
+      <h2>{{label}}</h2>
+      {{#each items}}
+        <article class="option-row">
+          <h3>{{name}} {{#unless isActive}}<span class="tag">Inactive</span>{{/unless}}</h3>
+          <form method="post" action="/owner/options/sizes/{{#if isActive}}deactivate{{else}}restore{{/if}}">
+            {{> csrf}}
+            <input type="hidden" name="size" value="{{name}}">
+            <button>{{#if isActive}}Deactivate{{else}}Restore{{/if}} {{name}}</button>
+          </form>
+        </article>
+      {{/each}}
+    {{else}}
     <div class="section-heading">
       <h2>{{label}}</h2>
       <a class="button" href="/owner/options/new?type={{type}}" aria-label="Add option to {{label}}">Add option</a>
@@ -38,5 +51,6 @@
         </div>
       </article>
     {{else}}<p>No options in this category yet.</p>{{/each}}
+    {{/if}}
   </section>
 {{/each}}

@@ -1,9 +1,19 @@
 import { ObjectId } from 'mongodb';
 import { settings } from '../config/database.js';
-import { checkInteger, checkPrice, checkPercentage, checkBulkDiscountTiers, InputError } from '../helpers.js';
+import { checkInteger, checkPrice, checkPercentage, checkBulkDiscountTiers, InputError, checkSize } from '../helpers.js';
 
 export const MAX_QUANTITY = 100;
 export const getSettings = () => settings.findOne({});
+
+export async function setSizeActive(rawSize, isActive) {
+  const size = checkSize(rawSize);
+  const current = await getSettings();
+  if (!current) throw new Error('Shop settings are missing. Run the seed.');
+  const update = isActive ? { $pull: { inactiveSizes: size } } : { $addToSet: { inactiveSizes: size } };
+  const result = await settings.updateOne({ _id: current._id }, update);
+  if(!result.acknowledged){throw new Error('Could not update size status');}
+  return result.matchCount === 1;
+}
 
 function percentage(value, label) {
   if (typeof value === 'string' && /^\d+(\.\d{1,2})?$/.test(value.trim())) value = Number(value);
