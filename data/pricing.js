@@ -162,6 +162,7 @@ export async function calculatePrice(productId, raw, { now = new Date() } = {}) 
   const ids = [design.patternId, design.lightingId, ...design.addOnIds];
   const [optionDocs, shop] = await Promise.all([options.find({ _id: { $in: ids } }).toArray(), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
+  if(shop.inactiveSizes?.includes(size)) throw fail('That size is currently unavailable.', 400);
   const pattern = optionDocs.find(option => option._id.equals(design.patternId));
   if(!pattern || !pattern.isActive || pattern.type !== 'pattern') throw fail('Choose an available style.', 400);
   const product = pattern.name === temp.style && size === temp.size? temp: await getProductForSize(pattern.name, size);
@@ -175,7 +176,12 @@ export async function calculatePrice(productId, raw, { now = new Date() } = {}) 
  */
 export async function getBuilderOptions(size) {
   const activeOptions = await options.find({ isActive: true }).sort({ price: 1, name: 1 }).toArray();
-  const activeProducts = await products.find({ isActive: true }, { projection: { style: 1, size: 1 } }).toArray();
+  const shop = await getSettings();
+  const inactiveSizes = shop?.inactiveSizes ?? [];
+  const activeProducts = await products.find(
+    { isActive: true, size: { $nin: inactiveSizes } },
+    { projection: { style: 1, size: 1 } }
+  ).toArray();
   const groups = { pattern: [], color: [], lighting: [], addOn: [] };
   for (const option of activeOptions) {
     if (!groups[option.type]) continue;

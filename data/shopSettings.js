@@ -12,7 +12,7 @@ export async function setSizeActive(rawSize, isActive) {
   const update = isActive ? { $pull: { inactiveSizes: size } } : { $addToSet: { inactiveSizes: size } };
   const result = await settings.updateOne({ _id: current._id }, update);
   if(!result.acknowledged){throw new Error('Could not update size status');}
-  return result.matchCount === 1;
+  return result.matchedCount === 1;
 }
 
 function percentage(value, label) {

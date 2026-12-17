@@ -1,5 +1,6 @@
 import { products } from '../config/database.js';
 import { styles, sizes, checkId, checkPrice, checkString, checkInteger, sanitizeText, InputError, checkStyle, checkSize } from '../helpers.js';
+import { getSettings } from './shopSettings.js';
 
 export { styles, sizes };
 export const sorts = {
@@ -41,8 +42,14 @@ export function catalogQuery({ style, size, minPrice, maxPrice, q, sort = '' } =
   return { filter, order: { ...fields, name: fields.name ?? 1, _id: 1 } };
 }
 
-export function listProducts(query) {
+export async function listProducts(query) {
   const { filter, order } = catalogQuery(query);
+  const shop = await getSettings();
+  const inactiveSizes = shop?.inactiveSizes ?? [];
+
+  if (inactiveSizes.length > 0) {
+    filter.size = filter.size === undefined ? { $nin: inactiveSizes } : { $eq: filter.size, $nin: inactiveSizes };
+  }
   return products.find(filter, { projection: { reviews: 0 } })
     .collation({ locale: 'en', strength: 2 }).sort(order).toArray();
 }

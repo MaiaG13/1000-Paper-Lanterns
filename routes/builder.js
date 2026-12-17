@@ -69,11 +69,13 @@ function tierText(shop) {
  * { action, back, orderNumber, owner, customerId, submitLabel, title }.
  */
 export async function renderBuilder(req, res, product, raw = null, error = '', edit = null) {
-  const activeProducts = await listProducts();
-  const builderSizes = [...new Set([...sizes, ...activeProducts.map(p => p.size)])];
-  const size = builderSizes.includes(raw?.size) ? raw.size : product.size;
-  const [groups, shop] = await Promise.all([getBuilderOptions(size), getSettings()]);
+  const [activeProducts, shop] = await Promise.all([listProducts(), getSettings()]);
   if (!shop) throw new Error('Shop settings are missing. Run the seed.');
+  const inactiveSizes = shop.inactiveSizes ?? [];
+  const builderSizes = [...new Set([...sizes, ...activeProducts.map(p => p.size)])]
+    .filter(size => !inactiveSizes.includes(size));
+  const size = builderSizes.includes(raw?.size) ? raw.size : product.size;
+  const groups = await getBuilderOptions(size);
   const selection = currentSelection(groups, raw, product);
   const values = {
     quantity: raw ? text(raw.quantity) : '1', neededBy: text(raw?.neededBy),
