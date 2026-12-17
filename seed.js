@@ -58,7 +58,7 @@ async function seed() {
     ['Pointsettia', 'Large', 140, 'A wide woven lantern for a gathering.']
   ].map(([style, size, basePrice, description]) => ({ _id: new ObjectId(), name: size + ' ' + style,
     style, size, basePrice, description, leadTimeDays: 14, shippingPrice: 12,
-    images: ['/public/images/' + style + '.svg'], isActive: true, averageRating: 0,
+    images: ['/public/images/' + style + '.jpg'], isActive: true, averageRating: 0,
     reviewCount: 0, reviews: [], createdAt: now }));
   await products.insertMany(catalog);
   const [plugIn, wrap, battery] = choices;
